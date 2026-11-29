@@ -1,10 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
-
 // A little rocket circling the hero photo on a dashed orbit, flame flickering red / yellow / white.
-// `laps` goes up when the photo is tapped or a charge is released (components/site/HeroPhoto): the rocket throws in
-// extra fast laps with a bigger flame.
 // Pure transform / opacity animation on a small layer, so it costs next to nothing.
 
 const R = 152; // orbit radius in px: photo circle (260) / 2 + 22 gap
@@ -14,7 +10,8 @@ const PUFFS = [
     { deg: -27, size: 4, alpha: 0.18 },
 ];
 
-const Rocket = () => (
+// Also used by the missile that flies at the kaiju (components/site/SeaBattle)
+export const Rocket = () => (
     <svg className="rocket" viewBox="0 0 40 84" aria-hidden="true">
         <defs>
             <radialGradient id="rocket-glow" cx="50%" cy="30%" r="60%">
@@ -41,25 +38,12 @@ const Rocket = () => (
     </svg>
 );
 
-// power "super" (a full charge): the laps take longer and the flame is huge. `charging`: the rocket shakes on the spot.
-export default function RocketOrbit({ laps = 0, power = "normal", charging = false }) {
-    const [boosting, setBoosting] = useState(false);
-    const isSuper = power === "super";
-
-    useEffect(() => {
-        if (!laps) return;
-        setBoosting(true);
-        const timer = setTimeout(() => setBoosting(false), isSuper ? 2100 : 1300);
-        return () => clearTimeout(timer);
-    }, [laps, isSuper]);
-
+// `charging`: the rocket shakes on the spot and its flame grows. `ultimate`: the flame turns huge.
+// `away`: the rocket has left the orbit to hit the kaiju (components/site/HeroPhoto), so it is hidden until it comes back.
+export default function RocketOrbit({ charging = false, away = false, ultimate = false }) {
     return (
         <div aria-hidden="true" className="rocket-orbit">
-            {/* Outer ring turns forever; the inner one adds a whole extra lap per click */}
-            <div
-                className={`rocket-spin ${boosting ? (isSuper ? "is-boosting is-super" : "is-boosting") : ""} ${charging ? "is-charging" : ""}`}
-                style={{ transform: `rotate(${laps * 360}deg)`, transitionDuration: isSuper ? "2s" : undefined }}
-            >
+            <div className={`rocket-spin ${charging ? "is-charging" : ""} ${ultimate ? "is-super" : ""} ${away ? "is-away" : ""}`}>
                 {PUFFS.map(({ deg, size, alpha }) => {
                     const a = (deg * Math.PI) / 180;
                     return (

@@ -5,9 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { FiMail, FiMenu, FiX } from "react-icons/fi";
-import { SiCredly } from "react-icons/si";
 
-import { IconGitHub, IconLinkedIn } from "../icons";
+import { IconCredly, IconGitHub, IconLinkedIn } from "../icons";
 import { useLang } from "../LanguageProvider";
 import ThemeToggle from "./ThemeToggle";
 import AccentPicker from "./AccentPicker";
@@ -20,19 +19,19 @@ import { credlyProfileUrl, googleSkillsProfile } from "@/data/credentials";
 const LINKS = [
     { id: "Home", href: "/", label: { th: "หน้าแรก", en: "Home" } },
     { id: "Experience", href: "/experience", label: { th: "ประสบการณ์", en: "Experience" } },
-    { id: "Activities", href: "/activities", label: { th: "กิจกรรมและใบรับรอง", en: "Activities" } },
-    { id: "Journey", href: "/journey", label: { th: "เส้นทาง", en: "Journey" } },
-    { id: "cv", href: "/cv", label: { th: "CV", en: "CV" } },
+    { id: "Activities", href: "/#Activities", label: { th: "กิจกรรมและใบรับรอง", en: "Activities" } },
+    { id: "Journey", href: "/#Journey", label: { th: "เส้นทาง", en: "Journey" } },
+    { id: "cv", href: "/#cv", label: { th: "CV", en: "CV" } },
     { id: "Contact", href: "/#Contact", label: { th: "ติดต่อ", en: "Contact" } },
 ];
-const HOME_SECTIONS = ["Home", "Experience", "Contact"];
+const HOME_SECTIONS = ["Home", "Experience", "Activities", "Journey", "cv", "Contact"];
 
 // Each in its own brand colour (GitHub's mark is black or white, so it follows the text colour)
 const SOCIALS = [
     { label: "Email", href: "mailto:saranphat.tre289@gmail.com", Icon: FiMail, color: "text-[#ea4335]" },
     { label: "GitHub", href: "https://github.com/SaranphatTreepien", Icon: IconGitHub, color: "text-primary" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/saranphat-treepien-4284402b2", Icon: IconLinkedIn, color: "text-[#0a66c2] dark:text-[#3b8fe0]" },
-    { label: "Credly", href: credlyProfileUrl, Icon: SiCredly, color: "text-[#ff6b00]" },
+    { label: "Credly", href: credlyProfileUrl, Icon: IconCredly, color: "text-[#ff6b00]" },
 ];
 
 // Which home section is on screen: the last one whose top has passed the upper third
@@ -101,15 +100,6 @@ function NavList({ onNavigate }) {
                 );
             })}
         </ul>
-    );
-}
-
-function Intro() {
-    const { lang } = useLang();
-    return lang === "th" ? (
-        <p className="text-[15px] leading-[1.65] text-gray-700">วิศวกรคอมพิวเตอร์ ที่นี่รวบรวมงานและประสบการณ์ของผม</p>
-    ) : (
-        <p className="text-[15px] leading-[1.65] text-gray-700">Computer engineer. This is where I keep my work.</p>
     );
 }
 
@@ -202,10 +192,6 @@ export function DesktopSidebar() {
                 </span>
             </div>
             <Rule />
-            <div className="py-5">
-                <Intro />
-            </div>
-            <Rule />
             <nav aria-label={tx({ th: "เมนูหลัก", en: "Main" })} className="-mx-2 flex-1 overflow-y-auto py-5">
                 <NavList />
             </nav>
@@ -274,10 +260,6 @@ export function MobileBar() {
                             transition={{ duration: 0.2, ease: "easeOut" }}
                             className="fixed inset-x-3 top-[64px] z-40 max-h-[calc(100dvh-80px)] overflow-y-auto rounded-xl border border-gray-200 bg-white p-5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.5)] lg:hidden"
                         >
-                            <Intro />
-                            <div className="my-4">
-                                <Rule />
-                            </div>
                             <nav aria-label={tx({ th: "เมนูหลัก", en: "Main" })} className="-mx-2">
                                 <NavList onNavigate={() => setOpen(false)} />
                             </nav>

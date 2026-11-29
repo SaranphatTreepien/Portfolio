@@ -4,70 +4,107 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useLang } from "../LanguageProvider";
 import RocketOrbit from "./RocketOrbit";
+import { ROCKET_FIRE, FLIGHT_MS } from "./SeaBattle";
 
-// The hero photo is a launch button for the rocket orbiting it.
-// Tap: one quick extra lap. Press and hold: the caption turns into a charge bar, the flame and a glow
-// grow with it; at 100% a power aura flares and the photo trembles. Let go when full: shockwave,
-// flash and three fast laps with a huge flame. Charge progress is written straight to a CSS variable
-// (--charge) every frame, so holding never re-renders React.
+// The hero photo is the launch button for the rocket orbiting it, aimed at the kaiju below (components/site/SeaBattle).
+// Press and hold to charge; the caption turns into a power meter with three levels:
+//   below 100%  → POWER 50   (a tap fires this too)
+//   100%        → POWER 100  (bigger rocket, bigger blast)
+//   keep holding at 100% until the red bar fills → ULTIMATE (huge rocket, a nuclear blast with a mushroom cloud)
+// Let go and the rocket itself leaves the orbit and flies at the kaiju, then comes back.
+// Charge progress is written straight to CSS variables (--charge, --ultra) every frame, so holding never re-renders
+// React; only crossing a level changes state.
 
 const FULL_MS = 1100;
+const ULTIMATE_MS = 1300;
+const RETURN_MS = 700;
+
+const LEVEL_TEXT = {
+    charging: { th: "กำลังชาร์จ…", en: "Charging…" },
+    half: { th: "พลัง 50 · กดต่อ", en: "Power 50 · keep holding" },
+    full: { th: "พลัง 100 · ค้างต่อเพื่อ ULTIMATE", en: "Power 100 · hold for ULTIMATE" },
+    ultimate: { th: "ULTIMATE · ปล่อยเลย!", en: "ULTIMATE · let go!" },
+};
+const FIRE_TEXT = {
+    50: { th: "ยิง! พลัง 50", en: "Fire! Power 50" },
+    100: { th: "ยิง! พลัง 100", en: "Fire! Power 100" },
+    ultimate: { th: "ULTIMATE!!!", en: "ULTIMATE!!!" },
+};
 
 export default function HeroPhoto() {
     const { tx, lang } = useLang();
-    const [phase, setPhase] = useState("idle"); // idle | charging | full | launch
-    const [laps, setLaps] = useState(0);
-    const [power, setPower] = useState("normal");
+    const [phase, setPhase] = useState("idle"); // idle | charging | half | full | ultimate | launch
+    const [level, setLevel] = useState("50"); // the last shot: "50" | "100" | "ultimate"
+    const [away, setAway] = useState(false); // the rocket is out hunting the kaiju
+    const [shots, setShots] = useState(0);
     const rootRef = useRef(null);
     const captionRef = useRef(null);
     const percentRef = useRef(null);
     const frame = useRef(0);
     const start = useRef(0);
     const charge = useRef(0);
+    const ultra = useRef(0);
+    const stage = useRef("idle");
     const holding = useRef(false);
+    const awayTimer = useRef(0);
 
-    const setCharge = (v) => {
-        charge.current = v;
-        rootRef.current?.style.setProperty("--charge", v.toFixed(3));
-        captionRef.current?.style.setProperty("--charge", v.toFixed(3));
-        if (percentRef.current) percentRef.current.textContent = `${Math.round(v * 100)}%`;
+    const setMeters = (c, u) => {
+        charge.current = c;
+        ultra.current = u;
+        for (const el of [rootRef.current, captionRef.current]) {
+            el?.style.setProperty("--charge", c.toFixed(3));
+            el?.style.setProperty("--ultra", u.toFixed(3));
+        }
+        if (percentRef.current) percentRef.current.textContent = c < 1 ? `${Math.round(c * 100)}%` : u < 1 ? `ULT ${Math.round(u * 100)}%` : "MAX";
+    };
+
+    const enter = (next) => {
+        if (stage.current === next) return;
+        stage.current = next;
+        setPhase(next);
     };
 
     const tick = useCallback(() => {
-        const v = Math.min(1, (performance.now() - start.current) / FULL_MS);
-        setCharge(v);
-        if (v >= 1) {
-            setPhase("full");
-            return;
-        }
-        frame.current = requestAnimationFrame(tick);
+        const t = performance.now() - start.current;
+        const c = Math.min(1, t / FULL_MS);
+        const u = Math.min(1, Math.max(0, (t - FULL_MS) / ULTIMATE_MS));
+        setMeters(c, u);
+        enter(u >= 1 ? "ultimate" : c >= 1 ? "full" : c >= 0.5 ? "half" : "charging");
+        if (u < 1) frame.current = requestAnimationFrame(tick);
     }, []);
 
     const begin = () => {
-        if (holding.current || phase === "launch") return;
+        if (holding.current || away) return;
         holding.current = true;
         start.current = performance.now();
-        setPhase("charging");
+        enter("charging");
         frame.current = requestAnimationFrame(tick);
+    };
+
+    // The rocket leaves the orbit from where it is right now and flies at the kaiju
+    const fire = (shot) => {
+        const r = rootRef.current?.querySelector(".rocket")?.getBoundingClientRect();
+        const from = r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null;
+        window.dispatchEvent(new CustomEvent(ROCKET_FIRE, { detail: { power: shot, from } }));
+        setLevel(shot);
+        setShots((n) => n + 1);
+        setAway(true);
+        clearTimeout(awayTimer.current);
+        awayTimer.current = setTimeout(() => setAway(false), FLIGHT_MS[shot] + RETURN_MS);
     };
 
     const finish = useCallback((cancelled = false) => {
         if (!holding.current) return;
         holding.current = false;
         cancelAnimationFrame(frame.current);
-        const v = charge.current;
-        setCharge(0);
-        if (cancelled) return setPhase("idle");
-        if (v >= 1) {
-            setPower("super");
-            setLaps((n) => n + 3);
-            setPhase("launch");
-        } else {
-            // A tap or a half charge: one quick lap
-            setPower("normal");
-            setLaps((n) => n + 1);
-            setPhase("idle");
-        }
+        // Judged from the time held, not the last drawn frame, so a slow frame never costs a level
+        const held = performance.now() - start.current;
+        const shot = held >= FULL_MS + ULTIMATE_MS ? "ultimate" : held >= FULL_MS ? "100" : "50";
+        setMeters(0, 0);
+        if (cancelled) return enter("idle");
+        fire(shot);
+        enter("launch");
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     // Let go anywhere on the page counts; a scroll gesture taking over cancels
@@ -82,15 +119,16 @@ export default function HeroPhoto() {
             window.removeEventListener("pointercancel", cancel);
             window.removeEventListener("blur", cancel);
             cancelAnimationFrame(frame.current);
+            clearTimeout(awayTimer.current);
         };
     }, [finish]);
 
     // The launch effects play once, then everything settles
     useEffect(() => {
         if (phase !== "launch") return;
-        const timer = setTimeout(() => setPhase("idle"), 2100);
+        const timer = setTimeout(() => enter("idle"), level === "ultimate" ? 2600 : 1800);
         return () => clearTimeout(timer);
-    }, [phase]);
+    }, [phase, shots, level]);
 
     const onKeyDown = (e) => {
         if ((e.key === " " || e.key === "Enter") && !e.repeat) {
@@ -105,7 +143,9 @@ export default function HeroPhoto() {
         }
     };
 
-    const charging = phase === "charging" || phase === "full";
+    const charging = ["charging", "half", "full", "ultimate"].includes(phase);
+    const powered = phase === "full" || phase === "ultimate";
+    const bigShot = phase === "launch" && level !== "50";
 
     return (
         <>
@@ -113,7 +153,7 @@ export default function HeroPhoto() {
                 ref={rootRef}
                 role="button"
                 tabIndex={0}
-                aria-label={tx({ th: "กดค้างเพื่อชาร์จจรวด แล้วปล่อย", en: "Press and hold to charge the rocket, then let go" })}
+                aria-label={tx({ th: "กดค้างเพื่อชาร์จจรวด แล้วปล่อยเพื่อยิง", en: "Press and hold to charge the rocket, let go to fire" })}
                 title={tx({ th: "กดค้างไว้เพื่อชาร์จ", en: "Press and hold to charge" })}
                 onPointerDown={(e) => {
                     if (e.button !== 0) return;
@@ -122,23 +162,23 @@ export default function HeroPhoto() {
                 onKeyDown={onKeyDown}
                 onKeyUp={onKeyUp}
                 onContextMenu={(e) => e.preventDefault()}
-                className={`hero-photo relative aspect-square w-[260px] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-8 focus-visible:ring-offset-transparent rounded-full is-${phase}`}
-                style={{ "--charge": 0 }}
+                className={`hero-photo relative aspect-square w-[260px] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-8 focus-visible:ring-offset-transparent rounded-full is-${phase} ${powered ? "is-powered" : ""}`}
+                style={{ "--charge": 0, "--ultra": 0 }}
             >
-                {/* Glow that grows with the charge; flares into an aura when full */}
+                {/* Glow that grows with the charge; flares into an aura at 100%, red at ULTIMATE */}
                 <div aria-hidden="true" className="power-glow" />
-                {phase === "full" && (
-                    <div aria-hidden="true" className="power-aura">
+                {powered && (
+                    <div aria-hidden="true" className={`power-aura ${phase === "ultimate" ? "power-aura--ultimate" : ""}`}>
                         {Array.from({ length: 10 }, (_, i) => (
                             <span key={i} className="power-spark" style={{ "--a": `${i * 36}deg`, "--d": `${(i % 3) * 0.12}s` }} />
                         ))}
                     </div>
                 )}
-                {phase === "launch" && power === "super" && (
-                    <>
+                {bigShot && (
+                    <div key={shots}>
                         <div aria-hidden="true" className="power-shock" />
                         <div aria-hidden="true" className="power-shock power-shock--late" />
-                    </>
+                    </div>
                 )}
 
                 <div className="hero-photo-body absolute inset-0">
@@ -161,37 +201,49 @@ export default function HeroPhoto() {
                             sizes="260px"
                         />
                     </div>
-                    {phase === "launch" && power === "super" && <div aria-hidden="true" className="power-flash" />}
+                    {bigShot && <div key={`flash-${shots}`} aria-hidden="true" className="power-flash" />}
                 </div>
 
-                <RocketOrbit laps={laps} power={power} charging={charging} />
+                <RocketOrbit charging={charging} away={away} ultimate={phase === "ultimate"} />
             </div>
 
-            {/* The caption doubles as the charge meter while the photo is held */}
-            <figcaption ref={captionRef} style={{ "--charge": 0 }} className="relative mt-12 min-h-[58px] w-full rounded-xl border border-white/80 bg-white/75 px-4 py-2.5 text-center text-[14px] leading-snug text-gray-600 shadow-[0_6px_20px_-12px_rgba(16,21,31,0.3)]">
+            {/* The caption doubles as the power meter while the photo is held */}
+            <figcaption
+                ref={captionRef}
+                style={{ "--charge": 0, "--ultra": 0 }}
+                className="relative mt-12 min-h-[58px] w-full rounded-xl border border-white/80 bg-white/75 px-4 py-2.5 text-center text-[14px] leading-snug text-gray-600 shadow-[0_6px_20px_-12px_rgba(16,21,31,0.3)]"
+            >
                 <span aria-hidden="true" className="absolute -top-[7px] left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-l border-t border-white/80 bg-white/75" />
                 {charging ? (
                     <span className="flex flex-col gap-1.5" aria-live="polite">
                         <span className="flex items-center justify-between font-mono text-[12px] font-bold uppercase tracking-wider">
-                            <span className={phase === "full" ? "charge-full-text" : "text-brand-700"}>
-                                {phase === "full" ? tx({ th: "เต็มแล้ว ปล่อยได้", en: "Full power, let go" }) : tx({ th: "กำลังชาร์จ…", en: "Charging…" })}
-                            </span>
+                            <span className={phase === "ultimate" ? "charge-ultimate-text" : powered ? "charge-full-text" : "text-brand-700"}>{tx(LEVEL_TEXT[phase])}</span>
                             <span ref={percentRef} className="tabular-nums text-gray-500">
                                 0%
                             </span>
                         </span>
+                        {/* 0–100% fills the first three quarters; holding on fills the red ULTIMATE quarter */}
                         <span className="charge-track">
                             <span className="charge-fill" />
+                            <span className="charge-ultra" />
+                            <span className="charge-mark" style={{ left: "37.5%" }} />
+                            <span className="charge-mark" style={{ left: "75%" }} />
+                        </span>
+                        <span className="relative block h-3 font-mono text-[10px] font-semibold leading-3 text-gray-400">
+                            <span className="absolute left-0">0</span>
+                            <span className="absolute left-[37.5%] -translate-x-1/2">50</span>
+                            <span className="absolute left-[75%] -translate-x-1/2">100</span>
+                            <span className={`absolute right-0 ${phase === "ultimate" ? "text-red-500" : ""}`}>ULT</span>
                         </span>
                     </span>
-                ) : phase === "launch" && power === "super" ? (
-                    <span className="block py-1.5 font-mono text-[13px] font-bold uppercase tracking-wider text-brand-700">
-                        {tx({ th: "ทะยาน", en: "Liftoff" })}
+                ) : phase === "launch" ? (
+                    <span className={`block py-1.5 font-mono text-[13px] font-bold uppercase tracking-wider ${level === "ultimate" ? "charge-ultimate-text" : "text-brand-700"}`}>
+                        {tx(FIRE_TEXT[level])}
                     </span>
                 ) : lang === "th" ? (
-                    <span className="block py-1.5">กดค้างที่รูปเพื่อชาร์จจรวด</span>
+                    <span className="block py-1.5">กดค้างที่รูปเพื่อชาร์จ แล้วปล่อยยิง Godzilla</span>
                 ) : (
-                    <span className="block py-1.5">Press and hold the photo to charge the rocket</span>
+                    <span className="block py-1.5">Press and hold the photo to charge, let go to hit Godzilla</span>
                 )}
             </figcaption>
         </>

@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { THEME_EVENT } from "./ThemeToggle";
 import { THEME_KEY, autoMode, skyAt } from "./theme";
 import { todayKey } from "./accent";
-import SeaBattle from "./SeaBattle";
 
 // The scene behind every page: a night sea. Plain dark sky with a few stars and a soft moon low over the water,
 // its light rippling on the sea, a small island with two palms, a container ship on the horizon,
@@ -225,8 +224,6 @@ export default function OceanBackground() {
                 </div>
                 <Island />
                 <CargoShip />
-                {/* Behind the middle swell, so the water covers their bellies */}
-                <SeaBattle />
                 <Wave d={MID} n={2} />
                 <Boat />
                 <Wave d={NEAR} n={3} />

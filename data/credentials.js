@@ -25,3 +25,16 @@ export const manualBadges = [
     url: googleSkillsProfile.url,
     ...badge,
 }));
+
+// Badges from other issuers (not on Credly). They link to the matching Activities page,
+// and the same-named certificate from Activities is not shown a second time.
+export const otherBadges = [
+    {
+        name: "Databricks Accredited AI Agent Fundamentals",
+        issuer: "Databricks",
+        issuedAt: "2026-11-29",
+        image: "/assets/credentials/databricks-ai-agent-fundamentals-badge.png",
+        url: "/work/databricks-ai-agent-fundamentals",
+        type: "badge",
+    },
+];

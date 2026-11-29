@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import clientPromise from "@/lib/mongodb";
-import { credlyUsername, manualBadges } from "@/data/credentials";
+import { credlyUsername, manualBadges, otherBadges } from "@/data/credentials";
 
 const ONE_DAY = 60 * 60 * 24;
 
@@ -64,13 +64,14 @@ const fetchCredlyBadges = async () => {
 export async function GET() {
     const [credlyBadges, certificates] = await Promise.all([fetchCredlyBadges(), fetchCertificateProjects()]);
 
-    // A certificate already verifiable on Credly (e.g. AWS Academy) is shown once, as the Credly badge.
-    const credlyNames = credlyBadges.map((badge) => normalize(badge.name));
+    // A certificate already shown as a badge (Credly, e.g. AWS Academy, or otherBadges) is shown once, as the badge.
+    const credlyNames = [...credlyBadges, ...otherBadges].map((badge) => normalize(badge.name));
     const uniqueCertificates = certificates.filter((cert) => !credlyNames.some((name) => name.includes(normalize(cert.name))));
 
     const badges = [
         ...credlyBadges,
         ...manualBadges.map((badge, i) => ({ id: `manual-${i}`, ...badge })),
+        ...otherBadges.map((badge, i) => ({ id: `other-${i}`, ...badge })),
         ...uniqueCertificates,
     ].sort((a, b) =>
         String(b.issuedAt).localeCompare(String(a.issuedAt))

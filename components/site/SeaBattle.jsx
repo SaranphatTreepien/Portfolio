@@ -1,13 +1,20 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useLang } from "../LanguageProvider";
+import { Rocket } from "./RocketOrbit";
 
-// Mascots for the home-page sea: a cute green kaiju and a giant orange cat, both half in the water, squabbling.
+// Mascots under the hero photo: a cute green kaiju and a giant orange cat, both half in a little strip of sea, squabbling.
 // Click (or tap) one: the cat hops with a "meow" and hearts, the kaiju sneezes a puff of bubbles.
 // One 4.8 s loop, all in CSS (app/globals.css, "Sea battle"): the kaiju's spikes charge up and it puffs a blue
 // beam, the cat winds up and bats it away with a paw, a little "pow" star pops, the kaiju flinches, repeat.
-// Only transform and opacity animate. Drawn between the middle and the nearest swell so the water hides their bellies.
+// Only transform and opacity animate.
+// Releasing the hero photo (components/site/HeroPhoto) fires a "rocket-fire" event with a power level:
+// the rocket flies in an arc from the orbit to the kaiju and blows up. "50" a small blast, "100" a big one,
+// "ultimate" a nuclear blast: white flash, the page shakes, a mushroom cloud rises and the kaiju is blown sky-high.
+// The kaiju has 150 HP: a "50" shot takes 50, a "100" shot 100, ULTIMATE takes it all. At 0 it is K.O., lies in
+// the water for a few seconds, then rises again with full HP.
 
 const DARK = "#1f2937";
 const KAIJU = "#5fb86a";
@@ -99,8 +106,7 @@ const Pow = () => (
     </svg>
 );
 
-// They live in the background layer (behind the page, no pointer events), so pokes are found by position:
-// a click that lands on a mascot and not on a link, button or field of the page makes it react.
+// Pokes are found by position: a click that lands on a mascot and not on a link, button or field makes it react.
 const INTERACTIVE = "a, button, input, textarea, select, label, summary, [role='button'], [role='menuitemradio']";
 const REACT_MS = 1500;
 
@@ -136,6 +142,119 @@ function useMascotPokes(refs, onPoke) {
     }, [refs, onPoke]);
 }
 
+
+export const ROCKET_FIRE = "rocket-fire";
+// How long each level's rocket flies, and how long its blast plays
+export const FLIGHT_MS = { 50: 700, 100: 850, ultimate: 1100 };
+const HIT_MS = { 50: 1400, 100: 1700, ultimate: 3600 };
+const ROCKET_WIDTH = { 50: 24, 100: 34, ultimate: 50 };
+const MAX_HP = 150;
+const DAMAGE = { 50: 50, 100: 100 };
+// How long after the hit it falls (ULTIMATE waits for it to come down from the sky), stays down, and rises
+const KO_DELAY_MS = { 50: 450, 100: 450, ultimate: 2300 };
+const DOWN_MS = 3200;
+const RISE_MS = 900;
+
+// The kaiju's health bar: green, then yellow, then red; a pale trail shows the chunk just lost
+function HealthBar({ hp, label }) {
+    const ratio = hp / MAX_HP;
+    const tone = ratio > 0.5 ? "is-high" : ratio > 0.2 ? "is-mid" : "is-low";
+    return (
+        <div className={`hp ${tone}`}>
+            <span className="hp-head">
+                <span>{label}</span>
+                <span className="tabular-nums">
+                    {hp}/{MAX_HP}
+                </span>
+            </span>
+            <span className="hp-track">
+                <span className="hp-trail" style={{ transform: `scaleX(${ratio})` }} />
+                <span className="hp-fill" style={{ transform: `scaleX(${ratio})` }} />
+            </span>
+        </div>
+    );
+}
+
+// Points along a curved flight from `from` to `to`, arching upward, with the heading at each point
+function flightPath(from, to, steps = 16) {
+    const lift = Math.max(70, Math.abs(to.x - from.x) * 0.45);
+    const control = { x: (from.x + to.x) / 2, y: Math.min(from.y, to.y) - lift };
+    const at = (t) => ({
+        x: (1 - t) ** 2 * from.x + 2 * (1 - t) * t * control.x + t ** 2 * to.x,
+        y: (1 - t) ** 2 * from.y + 2 * (1 - t) * t * control.y + t ** 2 * to.y,
+    });
+    return Array.from({ length: steps + 1 }, (_, i) => {
+        const t = i / steps;
+        const p = at(t);
+        const q = at(Math.min(1, t + 0.02));
+        const r = at(Math.max(0, t - 0.02));
+        const angle = (Math.atan2(q.y - r.y, q.x - r.x) * 180) / Math.PI + 90; // the drawing points up
+        return { ...p, angle };
+    });
+}
+
+// One rocket in flight, fixed on the screen so it can cross from the photo to the kaiju
+function Missile({ from, to, level, onArrive }) {
+    const ref = useRef(null);
+    useLayoutEffect(() => {
+        const el = ref.current;
+        const width = ROCKET_WIDTH[level];
+        const height = width * 2.1;
+        const frames = flightPath(from, to).map(({ x, y, angle }) => ({
+            transform: `translate(${x - width / 2}px, ${y - height / 2}px) rotate(${angle}deg)`,
+        }));
+        const flight = el.animate(frames, { duration: FLIGHT_MS[level], easing: "cubic-bezier(0.45, 0, 0.75, 1)", fill: "forwards" });
+        flight.onfinish = onArrive;
+        return () => flight.cancel();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+    // On <body>, so no transformed parent (the hero's entrance animation) can shift where it flies
+    return createPortal(
+        <div ref={ref} className={`missile missile--${level}`} style={{ width: ROCKET_WIDTH[level] }} aria-hidden="true">
+            <Rocket />
+        </div>,
+        document.body
+    );
+}
+
+// ULTIMATE: a white flash over the whole screen, and a mushroom cloud rising over the kaiju
+function Nuke() {
+    useEffect(() => {
+        // The hero shakes with the blast
+        const hero = document.getElementById("Home");
+        const shake = hero?.animate(
+            [
+                { transform: "translate(0, 0)" },
+                { transform: "translate(-7px, 4px)" },
+                { transform: "translate(6px, -5px)" },
+                { transform: "translate(-5px, -3px)" },
+                { transform: "translate(4px, 5px)" },
+                { transform: "translate(-2px, 1px)" },
+                { transform: "translate(0, 0)" },
+            ],
+            { duration: 700, easing: "ease-out" }
+        );
+        return () => shake?.cancel();
+    }, []);
+
+    return (
+        <>
+            {createPortal(<div className="nuke-flash" aria-hidden="true" />, document.body)}
+            <div className="nuke" aria-hidden="true">
+                <span className="nuke-ground" />
+                <span className="nuke-stem" />
+                <span className="nuke-ring" />
+                <span className="nuke-cap">
+                    {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+                        <span key={i} className="nuke-puff" style={{ "--i": i }} />
+                    ))}
+                </span>
+                <span className="nuke-fireball" />
+            </div>
+        </>
+    );
+}
+
 export default function SeaBattle() {
     const { tx } = useLang();
     const kaijuRef = useRef(null);
@@ -156,10 +275,115 @@ export default function SeaBattle() {
     useMascotPokes(refs, onPoke);
     useEffect(() => () => Object.values(timers.current).forEach(clearTimeout), []);
 
+    // Rockets fired from the hero photo, and the blast when one lands
+    const [missiles, setMissiles] = useState([]);
+    const [hit, setHit] = useState({ n: 0, level: "50", on: false });
+    const hitTimer = useRef(0);
+    const missileId = useRef(0);
+
+    // Health, and the K.O. cycle: alive → down (at 0 HP) → rising (full HP again) → alive
+    const [hp, setHp] = useState(MAX_HP);
+    const [ko, setKo] = useState("alive");
+    const [damage, setDamage] = useState({ n: 0, amount: 0 });
+    const hpRef = useRef(MAX_HP);
+    const koRef = useRef("alive");
+    const koTimers = useRef([]);
+    const setKoState = (state) => {
+        koRef.current = state;
+        setKo(state);
+    };
+
+    const land = useRef((level) => {
+        setHit((h) => ({ n: h.n + 1, level, on: true }));
+        clearTimeout(hitTimer.current);
+        hitTimer.current = setTimeout(() => setHit((h) => ({ ...h, on: false })), HIT_MS[level]);
+
+        // Already down: the rocket only splashes the water
+        if (koRef.current !== "alive" || hpRef.current <= 0) return;
+        const amount = level === "ultimate" ? hpRef.current : Math.min(DAMAGE[level], hpRef.current);
+        hpRef.current -= amount;
+        setHp(hpRef.current);
+        setDamage((d) => ({ n: d.n + 1, amount }));
+        if (hpRef.current > 0) return;
+
+        koRef.current = "dying";
+        const after = (ms, fn) => koTimers.current.push(setTimeout(fn, ms));
+        after(KO_DELAY_MS[level], () => setKoState("down"));
+        after(KO_DELAY_MS[level] + DOWN_MS, () => {
+            hpRef.current = MAX_HP;
+            setHp(MAX_HP);
+            setKoState("rising");
+        });
+        after(KO_DELAY_MS[level] + DOWN_MS + RISE_MS, () => setKoState("alive"));
+    }).current;
+
+    useEffect(() => () => koTimers.current.forEach(clearTimeout), []);
+
+    useEffect(() => {
+        const onFire = (event) => {
+            const target = kaijuRef.current?.getBoundingClientRect();
+            if (!target?.width) return;
+            const level = FLIGHT_MS[event.detail?.power] ? event.detail.power : "50";
+            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return land(level);
+            const from = event.detail?.from ?? { x: target.left, y: target.top - 200 };
+            // Aim at the kaiju's head
+            const to = { x: target.left + target.width * 0.6, y: target.top + target.height * 0.38 };
+            const id = ++missileId.current;
+            setMissiles((list) => [...list, { id, from, to, level }]);
+        };
+        window.addEventListener(ROCKET_FIRE, onFire);
+        return () => {
+            window.removeEventListener(ROCKET_FIRE, onFire);
+            clearTimeout(hitTimer.current);
+        };
+    }, [land]);
+
     return (
-        <div className="battle" aria-hidden="true">
-            <div ref={kaijuRef} className={`battle-kaiju ${active.kaiju ? "is-poked" : ""}`}>
+        <div className={`battle ${ko === "down" ? "is-ko" : ""}`} aria-hidden="true">
+            {/* A strip of sea for them to stand in */}
+            <svg className="battle-sea" viewBox="0 0 300 40" preserveAspectRatio="none">
+                <path d="M0 14 C 40 4 70 22 110 12 S 190 4 230 14 S 280 20 300 10 V 40 H 0 Z" />
+            </svg>
+            <div
+                ref={kaijuRef}
+                className={`battle-kaiju ${active.kaiju ? "is-poked" : ""} ${hit.on && ko === "alive" ? (hit.level === "ultimate" ? "is-nuked" : "is-hit") : ""} ${
+                    ko === "down" ? "is-ko" : ko === "rising" ? "is-rising" : ""
+                }`}
+            >
+                <HealthBar hp={hp} label="GODZILLA" />
+                {damage.n > 0 && (
+                    <span key={`dmg-${damage.n}`} className="hp-damage">
+                        -{damage.amount}
+                    </span>
+                )}
+                {ko === "down" && <span className="ko-badge">K.O.</span>}
                 <Kaiju />
+                {hit.on && (
+                    <div key={`hit-${hit.n}`} className={`mascot-react blast blast--${hit.level}`}>
+                        <span className="blast-ring" />
+                        <span className="blast-ring blast-ring--late" />
+                        <svg className="blast-star" viewBox="0 0 60 60">
+                            <path
+                                d="M30 2 L 36 20 L 56 14 L 42 29 L 58 42 L 38 40 L 34 58 L 26 41 L 8 50 L 18 33 L 2 22 L 22 21 Z"
+                                fill="#fde047"
+                                stroke="#f97316"
+                                strokeWidth="2.5"
+                                strokeLinejoin="round"
+                            />
+                        </svg>
+                        {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+                            <span key={i} className="blast-spark" style={{ "--a": `${i * 45}deg` }} />
+                        ))}
+                        <span className="mascot-say mascot-say--hit">
+                            {hit.level === "ultimate" ? tx({ th: "อ๊ากกก!!", en: "AAARGH!!" }) : hit.level === "100" ? tx({ th: "โอ๊ยยย!", en: "OUCH!!" }) : tx({ th: "โอ๊ย!", en: "Ouch!" })}
+                        </span>
+                        {[0, 1, 2].map((i) => (
+                            <span key={i} className="dizzy-star" style={{ "--i": i }}>
+                                ★
+                            </span>
+                        ))}
+                    </div>
+                )}
                 {active.kaiju && (
                     <div key={pokes.kaiju} className="mascot-react">
                         <span className="mascot-say mascot-say--kaiju">{tx({ th: "ฮัดชิ่ว!", en: "Achoo!" })}</span>
@@ -171,8 +395,22 @@ export default function SeaBattle() {
             </div>
             <div className="battle-beam" />
             <Pow />
-            <div ref={catRef} className={`battle-cat ${active.cat ? "is-poked" : ""}`}>
+            <div ref={catRef} className={`battle-cat ${active.cat || hit.on ? "is-poked" : ""} ${ko === "down" ? "is-cheering" : ""}`}>
                 <Cat />
+                {ko === "down" && !active.cat ? (
+                    <div className="mascot-react">
+                        <span className="mascot-say mascot-say--cat mascot-say--win">{tx({ th: "ชนะแล้ว!", en: "We win!" })}</span>
+                    </div>
+                ) : (
+                    hit.on &&
+                    !active.cat && (
+                        <div key={`cheer-${hit.n}`} className="mascot-react">
+                            <span className="mascot-say mascot-say--cat">
+                                {hit.level === "ultimate" ? tx({ th: "ว้าวว!!", en: "WHOA!!" }) : tx({ th: "เข้าเป้า!", en: "Bullseye!" })}
+                            </span>
+                        </div>
+                    )
+                )}
                 {active.cat && (
                     <div key={pokes.cat} className="mascot-react">
                         <span className="mascot-say mascot-say--cat">{tx({ th: "เมี้ยว~!", en: "Meow~!" })}</span>
@@ -188,6 +426,21 @@ export default function SeaBattle() {
             <span className="battle-drop" style={{ "--dx": "-14px", "--dy": "-22px" }} />
             <span className="battle-drop" style={{ "--dx": "6px", "--dy": "-30px" }} />
             <span className="battle-drop" style={{ "--dx": "18px", "--dy": "-18px" }} />
+
+            {hit.on && hit.level === "ultimate" && <Nuke key={`nuke-${hit.n}`} />}
+
+            {missiles.map((m) => (
+                <Missile
+                    key={m.id}
+                    from={m.from}
+                    to={m.to}
+                    level={m.level}
+                    onArrive={() => {
+                        setMissiles((list) => list.filter((x) => x.id !== m.id));
+                        land(m.level);
+                    }}
+                />
+            ))}
         </div>
     );
 }

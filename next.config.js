@@ -13,7 +13,7 @@ const nextConfig = {
     formats: ['image/avif', 'image/webp'],
 
     // ✅ เพิ่ม quality 100 สำหรับรูปที่ต้องการคมชัด
-    qualities: [100, 75, 70],
+    qualities: [100, 85, 75, 70],
 
     // อนุญาตโดเมน Cloudinary
     remotePatterns: [
