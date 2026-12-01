@@ -27,6 +27,7 @@ import Zoom from "react-medium-image-zoom";
 import "react-medium-image-zoom/dist/styles.css";
 import { useLang } from "@/components/LanguageProvider";
 import { IconGmail } from "@/components/icons";
+import { drawPage, loadPdfPage } from "@/lib/pdfPreview";
 
 
 // Text for the public part of the page. The admin-only application email form below stays Thai:
@@ -160,58 +161,79 @@ export default function CV({ embedded = false }) {
   const canvasRef = useRef(null);
   const [pdfThumbReady, setPdfThumbReady] = useState(false);
 
+  // Preview: draw the PDF at the size it is shown × the screen's pixel density, and again when that size changes,
+  // so it stays sharp on high-density screens. Drawn off-screen first, so a redraw never flashes blank.
   useEffect(() => {
-    let renderTask = null;
+    const canvas = canvasRef.current;
+    const box = canvas?.parentElement;
+    if (!canvas || !box) return;
     let cancelled = false;
+    let task = null;
+    let drawnWidth = 0;
+    let timer = 0;
 
-    const renderThumb = async () => {
+    const render = async () => {
+      const cssWidth = canvas.clientWidth || box.clientWidth;
+      // Small changes are not worth a redraw
+      if (!cssWidth || Math.abs(cssWidth - drawnWidth) < drawnWidth * 0.08) return;
       try {
-        const pdfjsLib = await import("pdfjs-dist");
-        pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
-          "pdfjs-dist/build/pdf.worker.mjs",
-          import.meta.url,
-        ).toString();
-
-        const pdf = await pdfjsLib.getDocument(CV_PATH).promise;
-        if (cancelled) return; // ✅ ถ้า unmount แล้วให้หยุด
-
-        const page = await pdf.getPage(1);
+        const page = await loadPdfPage(CV_PATH);
         if (cancelled) return;
-
-        const scale = 2;
-        const viewport = page.getViewport({ scale });
-
-        const canvas = canvasRef.current;
-        if (!canvas || cancelled) return;
-
-        // ✅ Clear canvas ก่อน render ใหม่
-        const ctx = canvas.getContext("2d");
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        canvas.width = viewport.width;
-        canvas.height = viewport.height;
-
-        // ✅ เก็บ renderTask ไว้ cancel ได้
-        renderTask = page.render({ canvasContext: ctx, viewport });
-
-        await renderTask.promise;
-
-        if (!cancelled) setPdfThumbReady(true);
+        task?.cancel();
+        const off = document.createElement("canvas");
+        task = drawPage(page, off, cssWidth);
+        await task.promise;
+        if (cancelled) return;
+        canvas.width = off.width;
+        canvas.height = off.height;
+        canvas.getContext("2d").drawImage(off, 0, 0);
+        drawnWidth = cssWidth;
+        setPdfThumbReady(true);
       } catch (err) {
-        if (err?.name !== "RenderingCancelledException") {
-          console.error("PDF render error:", err);
-        }
+        if (err?.name !== "RenderingCancelledException") console.error("PDF render error:", err);
       }
     };
 
-    renderThumb();
-
-    // ✅ Cleanup: cancel เมื่อ component unmount หรือ re-render
+    render();
+    const observer = new ResizeObserver(() => {
+      clearTimeout(timer);
+      timer = setTimeout(render, 200);
+    });
+    observer.observe(box);
     return () => {
       cancelled = true;
-      if (renderTask) renderTask.cancel();
+      clearTimeout(timer);
+      observer.disconnect();
+      task?.cancel();
     };
   }, []);
+
+  // Enlarged view: drawn fresh to fit the screen, with twice the pixels so zooming in stays readable
+  const lightboxCanvasRef = useRef(null);
+  const [lightboxReady, setLightboxReady] = useState(false);
+  useEffect(() => {
+    if (!lightbox) return setLightboxReady(false);
+    let cancelled = false;
+    let task = null;
+    (async () => {
+      try {
+        const page = await loadPdfPage(CV_PATH);
+        const canvas = lightboxCanvasRef.current;
+        if (cancelled || !canvas) return;
+        const { width, height } = page.getViewport({ scale: 1 });
+        const cssWidth = Math.min(window.innerWidth * 0.95, ((window.innerHeight * 0.9) * width) / height);
+        task = drawPage(page, canvas, cssWidth, 2);
+        await task.promise;
+        if (!cancelled) setLightboxReady(true);
+      } catch (err) {
+        if (err?.name !== "RenderingCancelledException") console.error("PDF render error:", err);
+      }
+    })();
+    return () => {
+      cancelled = true;
+      task?.cancel();
+    };
+  }, [lightbox]);
   useEffect(() => {
     if (typeof window !== "undefined") {
       setWindowSize({ width: window.innerWidth, height: window.innerHeight });
@@ -1227,11 +1249,13 @@ ${form.phone}`;
               className="fixed inset-0 bg-black/90 z-[100] flex items-center justify-center p-4"
               onClick={() => setLightbox(false)}
             >
-              {/* ใช้ canvas เดิม scale ขึ้น */}
-              <img
-                src={canvasRef.current?.toDataURL()}
-                className="max-h-[90vh] rounded shadow-2xl"
+              {/* Drawn fresh at screen resolution (see the lightbox effect), not the small preview stretched */}
+              <canvas
+                ref={lightboxCanvasRef}
+                className="h-auto max-h-[90vh] w-auto max-w-[95vw] rounded bg-white shadow-2xl"
+                style={{ opacity: lightboxReady ? 1 : 0, transition: "opacity 0.2s" }}
               />
+              {!lightboxReady && <span className="absolute text-sm text-white/70">Loading…</span>}
             </motion.div>
           )}
         </AnimatePresence>
