@@ -247,8 +247,27 @@ function GalleryBlockEditor({ block, onChange, upload }) {
     );
 }
 
+// A clearly marked place to type: labelled box with a border; clicking anywhere in it puts the cursor in the text
+const FIELD = "block cursor-text rounded-[5px] border border-gray-300 bg-[rgb(var(--page))] px-3.5 py-3 transition-[border-color,box-shadow] hover:border-gray-400 focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/20";
+const FIELD_LABEL = "mb-1.5 block text-[12px] font-medium text-gray-500";
+
+function WriteField({ label, children }) {
+    return (
+        <label className="block">
+            <span className={FIELD_LABEL}>{label}</span>
+            <span className={FIELD}>{children}</span>
+        </label>
+    );
+}
+
+const FIELD_TEXT = {
+    paragraph: { th: "พิมพ์ย่อหน้าตรงนี้ (ภาษาอังกฤษ)", en: "Type your paragraph here" },
+    heading: { th: "พิมพ์หัวข้อตรงนี้", en: "Type the heading here" },
+    quote: { th: "พิมพ์ข้อความที่อยากเน้นตรงนี้", en: "Type the quote here" },
+};
+
 const TEXT_STYLE = {
-    paragraph: "min-h-[3.5rem] text-[16px] leading-7 text-gray-700",
+    paragraph: "min-h-[6rem] text-[16px] leading-7 text-gray-700",
     heading: "text-[22px] font-semibold leading-snug text-primary",
     quote: "border-l-[3px] border-brand-400 pl-4 font-serif text-[19px] italic leading-snug text-primary",
 };
@@ -259,6 +278,7 @@ const PLACEHOLDER = {
 };
 
 function BlockCard({ block, index, count, onChange, onMove, onRemove, upload, issues, activeIssueId, textRef }) {
+    const { tx } = useLang();
     const { icon: Icon, label: text } = TYPE_LABEL[block.type];
     const textIssues = issues.filter((i) => i.field === "text");
     return (
@@ -294,16 +314,18 @@ function BlockCard({ block, index, count, onChange, onMove, onRemove, upload, is
             ) : block.type === "gallery" ? (
                 <GalleryBlockEditor block={block} onChange={onChange} upload={upload} />
             ) : (
-                <HighlightTextarea
-                    ref={textRef}
-                    value={block.text}
-                    onChange={(e) => onChange({ text: e.target.value })}
-                    issues={textIssues}
-                    activeId={activeIssueId}
-                    placeholder={block.starter || PLACEHOLDER[block.type]}
-                    spellCheck={false}
-                    className={`p-0 ${TEXT_STYLE[block.type]}`}
-                />
+                <WriteField label={tx(FIELD_TEXT[block.type])}>
+                    <HighlightTextarea
+                        ref={textRef}
+                        value={block.text}
+                        onChange={(e) => onChange({ text: e.target.value })}
+                        issues={textIssues}
+                        activeId={activeIssueId}
+                        placeholder={block.starter || PLACEHOLDER[block.type]}
+                        spellCheck={false}
+                        className={`p-0 ${TEXT_STYLE[block.type]}`}
+                    />
+                </WriteField>
             )}
         </div>
     );
@@ -832,19 +854,23 @@ export default function BlogEditor({ post }) {
                             {showTemplates && <TemplatePicker onPick={applyTemplate} onClose={() => setShowTemplates(false)} />}
                             {/* Post details */}
                             <section className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-5">
-                                <input
-                                    value={meta.eventName}
-                                    onChange={(e) => setField("eventName", e.target.value)}
-                                    placeholder={tx({ th: "ชื่องาน เช่น Google I/O Extended Bangkok 2026", en: "Event or course name, e.g. Google I/O Extended Bangkok 2026" })}
-                                    className="w-full bg-transparent text-[14px] font-medium text-brand-600 outline-none placeholder:text-gray-400"
-                                />
-                                <div className="mt-2">
-                                    <HighlightTextarea
-                                        value={meta.title}
-                                        onChange={(e) => setField("title", e.target.value.replace(/\n/g, " "))}
-                                        placeholder={tx({ th: "หัวข้อโพสต์ (ภาษาอังกฤษ)", en: "Post title" })}
-                                        className="p-0 text-[30px] font-semibold leading-tight tracking-[-0.02em] text-primary placeholder:text-gray-300"
+                                <WriteField label={tx({ th: "ชื่องาน / ชื่อคอร์ส", en: "Event or course name" })}>
+                                    <input
+                                        value={meta.eventName}
+                                        onChange={(e) => setField("eventName", e.target.value)}
+                                        placeholder="Google I/O Extended Bangkok 2026"
+                                        className="w-full bg-transparent text-[15px] font-medium text-brand-600 outline-none placeholder:text-gray-400"
                                     />
+                                </WriteField>
+                                <div className="mt-4">
+                                    <WriteField label={tx({ th: "หัวข้อโพสต์ (ภาษาอังกฤษ)", en: "Post title" })}>
+                                        <HighlightTextarea
+                                            value={meta.title}
+                                            onChange={(e) => setField("title", e.target.value.replace(/\n/g, " "))}
+                                            placeholder="What I learned at …"
+                                            className="p-0 text-[26px] font-semibold leading-tight tracking-[-0.02em] text-primary placeholder:text-gray-400"
+                                        />
+                                    </WriteField>
                                 </div>
                                 <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                                     <div>
