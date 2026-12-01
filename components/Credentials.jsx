@@ -84,7 +84,8 @@ const SkeletonTile = () => (
     </div>
 );
 
-// The two views of the row: badges (Credly, Google Skills, Databricks…) and certificates from Activities
+// One row with everything (newest first). The filter buttons narrow it to badges (Credly, Google Skills,
+// Databricks…) or certificates from Activities; clicking the chosen one again goes back to all.
 const KINDS = ["badges", "certificates"];
 const isCertificateItem = (badge) => badge.type === "certificate";
 
@@ -92,12 +93,13 @@ export default function Credentials() {
     const { t } = useLang();
     const badges = useCredentials();
     const [lumaOpen, setLumaOpen] = useState(false);
-    const [kind, setKind] = useState("badges");
+    const [kind, setKind] = useState("all");
     const rowRef = useRef(null);
     const [overflows, setOverflows] = useState(false);
 
     // The API already sorts newest first, so each view keeps that order left to right
     const groups = {
+        all: badges ?? [],
         badges: (badges ?? []).filter((badge) => !isCertificateItem(badge)),
         certificates: (badges ?? []).filter(isCertificateItem),
     };
@@ -118,7 +120,7 @@ export default function Credentials() {
     // Press and drag the row with the mouse (the row only exists once the badges have loaded)
     useDragScroll(rowRef, [!!badges]);
     // …and it drifts slowly on its own until the visitor takes over
-    useAutoScroll(rowRef, { speed: 22, deps: [!!badges] });
+    useAutoScroll(rowRef, { speed: 34, deps: [!!badges] });
 
     // A new view starts from its newest item
     useEffect(() => {
@@ -196,18 +198,17 @@ export default function Credentials() {
                 </Reveal>
             </div>
 
-            {/* Toolbar: which kind to show, and the carousel arrows */}
+            {/* Toolbar: optional filter (nothing chosen = everything), and the carousel arrows */}
             <div className="container mx-auto mb-6 flex items-center gap-4">
-                <div role="tablist" aria-label={t("cred.title")} className="inline-flex rounded-[7px] border border-gray-200 bg-white p-1">
+                <div role="group" aria-label={t("cred.title")} className="inline-flex rounded-[7px] border border-gray-200 bg-white p-1">
                     {KINDS.map((key) => {
                         const active = kind === key;
                         return (
                             <button
                                 key={key}
                                 type="button"
-                                role="tab"
-                                aria-selected={active}
-                                onClick={() => setKind(key)}
+                                aria-pressed={active}
+                                onClick={() => setKind(active ? "all" : key)}
                                 className={`inline-flex h-9 items-center gap-2 rounded-[4px] px-4 text-[14px] font-medium transition-colors ${
                                     active ? "bg-brand-600 text-white" : "text-gray-600 hover:text-primary"
                                 }`}
@@ -232,7 +233,7 @@ export default function Credentials() {
             {/* Row moved with the arrow buttons; touch and trackpad can swipe it too */}
             <div className="container mx-auto">
                 {badges ? (
-                    <div ref={rowRef} role="tabpanel" className="badge-row flex gap-6 overflow-x-auto py-2">
+                    <div ref={rowRef} className="badge-row flex gap-6 overflow-x-auto py-2">
                         {shown.map((badge) => (
                             <BadgeTile key={badge.id} badge={badge} />
                         ))}
