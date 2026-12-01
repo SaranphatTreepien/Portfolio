@@ -16,10 +16,13 @@ export function CategoryChip({ category, className = "" }) {
     if (!meta) return null;
     return (
         <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold ${className}`}
-            style={{ color: meta.color, background: soften(meta.soft) }}
+            className={`inline-flex items-center gap-1.5 rounded-[3px] px-2.5 py-1 text-[12px] font-semibold ${className}`}
+            style={{
+                color: `color-mix(in srgb, ${meta.color} var(--chip-ink), #fff)`,
+                background: `color-mix(in srgb, ${meta.soft} var(--chip-soft), color-mix(in srgb, ${meta.color} 24%, rgb(var(--surface))))`,
+            }}
         >
-            <span className="h-1.5 w-1.5 rounded-full" style={{ background: meta.color }} />
+            <span className="h-2.5 w-[3px]" style={{ background: meta.color }} />
             {tx(meta.label)}
         </span>
     );
@@ -126,7 +129,7 @@ export default function ProjectCard({ project, size = "md" }) {
 
                 <ul className="mt-6 flex flex-wrap gap-1.5">
                     {project.tech.slice(0, techLimit).map((tech) => (
-                        <li key={tech} className="rounded-full border border-gray-200 px-2.5 py-0.5 text-[12px] text-gray-600">
+                        <li key={tech} className="rounded-[3px] border border-gray-200 px-2.5 py-0.5 text-[12px] text-gray-600">
                             {tech}
                         </li>
                     ))}

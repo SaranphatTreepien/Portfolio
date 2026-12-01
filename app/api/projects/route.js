@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import clientPromise from '@/lib/mongodb';
+import { requireAdmin } from '@/lib/adminAuth';
 
 const DB_NAME = 'my_portfolio';
 const COLLECTION_NAME = 'projects';
@@ -30,6 +31,9 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     const client = await clientPromise;
     const db = client.db(DB_NAME);
@@ -107,6 +111,9 @@ export async function POST(request) {
 }
 // ✅ DELETE: เหมือนเดิม
 export async function DELETE(request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     const client = await clientPromise;
     const db = client.db(DB_NAME);

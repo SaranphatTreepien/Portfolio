@@ -76,24 +76,24 @@ const Testimonial = () => {
       flex flex-col justify-center items-center xl:items-start
       text-center xl:text-left mx-auto xl:mx-0"
           >
-            <ImQuotesLeft className="text-9xl text-accent/20 leading-none mb-4" />
+            <ImQuotesLeft className="text-9xl text-brand-600/20 leading-none mb-4" />
             <h3 className="h3 mb-2">{slides[activeSlide].name}</h3>
             <p className="mb-8 max-w-[360px]">{slides[activeSlide].message}</p>
             {/*  slider btns */}
             <div className="flex gap-3">
               <button
                 onClick={handlePrevious}
-                className="text-2xl bg-accent w-[48px] h-[48px]
-        text-white rounded-full flex items-center justify-center 
-        hover:bg-accent-hover transition-all duration-300"
+                className="text-2xl bg-brand-600 w-[48px] h-[48px]
+        text-white rounded-[5px] flex items-center justify-center 
+        hover:bg-brand-700 transition-all duration-300"
               >
                 <FiArrowLeft />
               </button>
               <button
               onClick={handleNext}
-                className="text-2xl bg-accent w-[48px] h-[48px]
-        text-white rounded-full flex items-center justify-center 
-        hover:bg-accent-hover transition-all duration-300"
+                className="text-2xl bg-brand-600 w-[48px] h-[48px]
+        text-white rounded-[5px] flex items-center justify-center 
+        hover:bg-brand-700 transition-all duration-300"
               >
                 <FiArrowRight />
               </button>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo, useCallback, memo } from "react";
+import { uploadImage } from "@/lib/uploadImage";
 import { motion, AnimatePresence } from "framer-motion";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { createPortal } from "react-dom";
@@ -74,7 +75,7 @@ const WorkCard = memo(function WorkCard({
           <div className={`absolute left-4 right-4 top-2 z-20 h-1 rounded-full transition-opacity ${isDropBefore ? "bg-[#00ff99] opacity-100" : "opacity-0"}`} />
           <div className={`absolute left-4 right-4 bottom-2 z-20 h-1 rounded-full transition-opacity ${isDropAfter ? "bg-[#00ff99] opacity-100" : "opacity-0"}`} />
           <div className="absolute top-4 left-4 z-20 pointer-events-none">
-            <span className="text-[10px] tracking-[0.25em] font-mono text-white/90 bg-black/60 px-2 py-1 rounded-full border border-white/10">
+            <span className="text-[10px] tracking-[0.25em] font-mono text-white/90 bg-black/60 px-2 py-1 rounded-[3px] border border-white/10">
               DRAG
             </span>
           </div>
@@ -110,11 +111,11 @@ const WorkCard = memo(function WorkCard({
         <div className="absolute top-2 right-2 flex gap-2 opacity-0 group-hover:opacity-100 transition-all z-10 translate-y-2 group-hover:translate-y-0">
           <button
             onClick={(e) => { e.stopPropagation(); onEdit(item); }}
-            className="p-2.5 bg-white text-blue-500 rounded-full shadow-lg hover:bg-blue-500 hover:text-white border border-blue-100 hover:scale-110 active:scale-90 transition-transform"
+            className="p-2.5 bg-white text-blue-500 rounded-[5px] shadow-lg hover:bg-blue-500 hover:text-white border border-blue-100 hover:scale-110 active:scale-90 transition-transform"
           ><PencilIcon /></button>
           <button
             onClick={(e) => { e.stopPropagation(); onDelete(item.slug); }}
-            className="p-2.5 bg-white text-red-500 rounded-full shadow-lg hover:bg-red-500 hover:text-white border border-red-100 hover:scale-110 active:scale-90 transition-transform"
+            className="p-2.5 bg-white text-red-500 rounded-[5px] shadow-lg hover:bg-red-500 hover:text-white border border-red-100 hover:scale-110 active:scale-90 transition-transform"
           ><TrashIcon /></button>
         </div>
       )}
@@ -422,18 +423,7 @@ export default function Work() {
     }
   };
 
-  const uploadToCloudinary = async (file) => {
-    const fd = new FormData();
-    fd.append("file", file);
-    const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
-    const uploadPreset = process.env.NEXT_PUBLIC_CLOUDINARY_PRESET;
-    fd.append("upload_preset", uploadPreset);
-    fd.append("cloud_name", cloudName);
-    const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, { method: "POST", body: fd });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error?.message || "Upload failed");
-    return data.secure_url;
-  };
+  const uploadToCloudinary = (file) => uploadImage(file);
 
   const openAddModal = () => {
     setEditingProject(null);
@@ -588,16 +578,16 @@ export default function Work() {
             <p className="mt-3 max-w-xl text-[16px] text-gray-500">{t("work.subtitle")}</p>
           </Reveal>
           {!isAdmin ? (
-            <div className="inline-flex w-fit rounded-full border border-gray-200 bg-white p-1" role="group" aria-label={t("work.title")}>
+            <div className="inline-flex w-fit rounded-[7px] border border-gray-200 bg-white p-1" role="group" aria-label={t("work.title")}>
               {[["timeline", FiList], ["map", FiShare2]].map(([value, Icon]) => (
                 <button
                   key={value}
                   type="button"
                   onClick={() => setView(value)}
                   aria-pressed={view === value}
-                  className={`relative inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium transition-colors ${view === value ? "text-brand-700" : "text-gray-500 hover:text-primary"}`}
+                  className={`relative inline-flex h-8 items-center gap-1.5 rounded-[4px] px-3.5 text-[13px] font-medium transition-colors ${view === value ? "text-brand-700" : "text-gray-500 hover:text-primary"}`}
                 >
-                  {view === value && <motion.span layoutId="work-view" className="absolute inset-0 rounded-full bg-brand-50" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+                  {view === value && <motion.span layoutId="work-view" className="absolute inset-0 rounded-[4px] bg-brand-50" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
                   <Icon className="relative h-3.5 w-3.5" />
                   <span className="relative">{t(`work.${value}`)}</span>
                 </button>
@@ -620,20 +610,20 @@ export default function Work() {
                 [RESET DB]
               </motion.button>
               <label htmlFor="restore-file-input"
-                className={`bg-red-500 text-white px-4 py-2 rounded-full font-bold transition-all text-sm flex items-center gap-2 shadow-sm cursor-pointer hover:scale-105 active:scale-95 ${isRestoring ? 'opacity-50' : 'hover:bg-red-600'}`}
+                className={`bg-red-500 text-white px-4 py-2 rounded-[5px] font-bold transition-all text-sm flex items-center gap-2 shadow-sm cursor-pointer hover:scale-105 active:scale-95 ${isRestoring ? 'opacity-50' : 'hover:bg-red-600'}`}
               >
                 {isRestoring ? <span className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full"></span> : <BackupIcon />}
                 <span>Restore</span>
                 <input type="file" id="restore-file-input" accept=".json" onChange={handleRestore} disabled={isRestoring} className="hidden" />
               </label>
               <button onClick={handleBackup} disabled={isBackingUp}
-                className="bg-white border border-gray-200 text-gray-700 px-4 py-2 rounded-full font-bold hover:bg-gray-100 transition-all text-sm flex items-center gap-2 shadow-sm disabled:opacity-50 hover:scale-105 active:scale-95"
+                className="bg-white border border-gray-200 text-gray-700 px-4 py-2 rounded-[5px] font-bold hover:bg-gray-100 transition-all text-sm flex items-center gap-2 shadow-sm disabled:opacity-50 hover:scale-105 active:scale-95"
               >
                 {isBackingUp ? <span className="animate-spin h-4 w-4 border-2 border-gray-500 border-t-transparent rounded-full"></span> : <BackupIcon />}
                 <span>Backup</span>
               </button>
               <button onClick={openAddModal}
-                className="bg-[#00ff99] text-black px-4 py-2 rounded-full font-bold hover:bg-[#00cc7a] transition-all text-sm flex items-center gap-2 shadow-lg shadow-[#00ff99]/20 hover:scale-105 active:scale-95"
+                className="bg-brand-600 text-white px-4 py-2 rounded-[5px] font-bold hover:bg-brand-700 transition-all text-sm flex items-center gap-2 shadow-sm hover:scale-105 active:scale-95"
               >
                 + เพิ่มงานใหม่
               </button>
@@ -648,9 +638,9 @@ export default function Work() {
               <TabsTrigger
                 key={item.category}
                 value={item.category}
-                className="h-9 gap-2 rounded-full border border-gray-200 bg-white px-3.5 text-[13.5px] font-medium text-gray-600 hover:border-gray-300 hover:text-primary data-[state=active]:border-brand-600 data-[state=active]:bg-brand-600 data-[state=active]:text-white"
+                className="h-9 gap-2 rounded-[5px] border border-gray-200 bg-white px-3.5 text-[13.5px] font-medium text-gray-600 hover:border-gray-300 hover:text-primary data-[state=active]:border-brand-600 data-[state=active]:bg-brand-600 data-[state=active]:text-white"
               >
-                {item.color && <span className="h-1.5 w-1.5 rounded-full" style={{ background: item.color }} />}
+                {item.color && <span className="h-2.5 w-[3px]" style={{ background: item.color }} />}
                 {item.star && <FiStar className="h-3.5 w-3.5 text-amber-500" />}
                 {item.label}
                 {item.count != null && <span className="tabular-nums opacity-50">{item.count}</span>}
@@ -710,7 +700,7 @@ export default function Work() {
               <div className="flex justify-center mt-12">
                 <button
                   onClick={() => setVisibleItems(prev => prev + 6)} 
-                  className="btn btn-accent rounded-full px-6 hover:scale-105 active:scale-95 transition-transform"
+                  className="btn rounded-[5px] bg-brand-600 text-white hover:bg-brand-700 px-6 hover:scale-105 active:scale-95 transition-transform"
                 >
                   {t("work.loadMore", filterWork.length - visibleItems)}
                 </button>
@@ -919,7 +909,7 @@ export default function Work() {
                                 key={topic}
                                 type="button"
                                 onClick={() => toggleSpecialTopic(topic)}
-                                className="text-xs px-2.5 py-1 rounded-full bg-[#7edad2]/20 text-[#005b44] border border-[#7edad2]/40 hover:bg-[#7edad2]/30 transition-colors"
+                                className="text-xs px-2.5 py-1 rounded-[3px] bg-[#7edad2]/20 text-[#005b44] border border-[#7edad2]/40 hover:bg-[#7edad2]/30 transition-colors"
                               >
                                 {topicLabel} ×
                               </button>

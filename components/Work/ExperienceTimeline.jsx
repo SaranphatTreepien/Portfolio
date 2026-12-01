@@ -18,7 +18,7 @@ const TopicDots = ({ item }) => (
     <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
         {topicsOf(item).map((topic) => (
             <span key={topic} className="inline-flex items-center gap-1.5 text-[12px] text-gray-500">
-                <span className="h-1.5 w-1.5 rounded-full" style={{ background: TOPIC_STYLE[topic].color }} />
+                <span className="h-2.5 w-[3px]" style={{ background: TOPIC_STYLE[topic].color }} />
                 {TOPIC_STYLE[topic].label}
             </span>
         ))}
@@ -43,7 +43,7 @@ const FeatureCard = ({ item }) => {
                         className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                     />
                 )}
-                <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2 py-1 text-[11px] font-semibold text-amber-700 shadow-sm">
+                <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-[3px] bg-white/95 px-2 py-1 text-[11px] font-semibold text-amber-700 shadow-sm">
                     <FiStar className="h-3 w-3 fill-amber-400 text-amber-500" /> Best
                 </span>
             </span>
@@ -164,7 +164,7 @@ export default function ExperienceTimeline({ items, showAll = false, split = fal
                     <button
                         type="button"
                         onClick={() => setExpanded(true)}
-                        className="inline-flex h-10 items-center gap-2 rounded-full border border-gray-200 bg-white px-4 text-[14px] font-medium text-gray-600 transition-colors hover:border-gray-400 hover:text-primary"
+                        className="inline-flex h-10 items-center gap-2 rounded-[5px] border border-gray-200 bg-white px-4 text-[14px] font-medium text-gray-600 transition-colors hover:border-gray-400 hover:text-primary"
                     >
                         {t("work.showOlder", hiddenRange, hiddenCount)} <FiChevronDown />
                     </button>

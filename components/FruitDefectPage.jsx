@@ -91,7 +91,7 @@ function GitHubButton() {
             href={project.repoUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-700 transition-opacity sm:text-sm"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-[5px] bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-700 transition-opacity sm:text-sm"
         >
             <FiGithub className="h-4 w-4" /> GitHub
         </a>
@@ -121,7 +121,7 @@ export default function FruitDefectPage() {
                             href={project.repoUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 transition-colors"
+                            className="inline-flex w-fit shrink-0 items-center gap-2 rounded-[5px] bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 transition-colors"
                         >
                             <FiGithub /> {tx({ th: "ดูโค้ดบน GitHub ↗", en: "View the code on GitHub ↗" })}
                         </a>
@@ -143,7 +143,7 @@ export default function FruitDefectPage() {
                                     loading="lazy"
                                     className={clip.narrow ? "mx-auto block h-full w-auto" : "block h-auto w-full"}
                                 />
-                                <span className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                                <span className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-[5px] bg-black/60 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
                                     <FiMaximize2 className="h-4 w-4" />
                                 </span>
                             </a>
@@ -237,7 +237,7 @@ export default function FruitDefectPage() {
                 <div className="mt-16 flex flex-wrap items-center justify-center gap-3">
                     <a
                         href="/#Experience"
-                        className="inline-flex items-center gap-2 rounded-full border border-gray-300 bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 hover:border-primary hover:text-primary transition-colors"
+                        className="inline-flex items-center gap-2 rounded-[5px] border border-gray-300 bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 hover:border-primary hover:text-primary transition-colors"
                     >
                         ← {tx({ th: "กลับ Portfolio", en: "Back to portfolio" })}
                     </a>
@@ -245,7 +245,7 @@ export default function FruitDefectPage() {
                         href={project.repoUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 transition-colors"
+                        className="inline-flex items-center gap-2 rounded-[5px] bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 transition-colors"
                     >
                         <FiGithub /> {tx({ th: "ดูโค้ดบน GitHub ↗", en: "View the code on GitHub ↗" })}
                     </a>

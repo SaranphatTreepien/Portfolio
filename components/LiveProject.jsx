@@ -74,7 +74,7 @@ function AllProjectsLink({ label }) {
     return (
         <Link
             href="/experience"
-            className="group inline-flex h-11 items-center gap-2 rounded-full border border-gray-300 bg-white px-5 text-[14px] font-medium text-primary transition-colors hover:border-primary"
+            className="group inline-flex h-11 items-center gap-2 rounded-[5px] border border-gray-300 bg-white px-5 text-[14px] font-medium text-primary transition-colors hover:border-primary"
         >
             {label}
             <FiArrowRight className="transition-transform duration-200 group-hover:translate-x-0.5" />

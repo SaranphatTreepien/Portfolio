@@ -5,6 +5,33 @@ import Image from "next/image";
 import { useLang } from "../LanguageProvider";
 import RocketOrbit from "./RocketOrbit";
 import { ROCKET_FIRE, FLIGHT_MS } from "./SeaBattle";
+import { FiVolume2, FiVolumeX } from "react-icons/fi";
+import { SFX_EVENT, isMuted, setMuted, startCharge } from "./sfx";
+
+// Speaker button on the caption: turns the game sounds on or off (remembered between visits)
+function SoundToggle() {
+    const { tx } = useLang();
+    const [muted, setState] = useState(false);
+    useEffect(() => {
+        const sync = () => setState(isMuted());
+        sync();
+        window.addEventListener(SFX_EVENT, sync);
+        return () => window.removeEventListener(SFX_EVENT, sync);
+    }, []);
+    const label = muted ? tx({ th: "เปิดเสียง", en: "Sound on" }) : tx({ th: "ปิดเสียง", en: "Sound off" });
+    return (
+        <button
+            type="button"
+            onClick={() => setMuted(!muted)}
+            aria-pressed={!muted}
+            aria-label={label}
+            title={label}
+            className="absolute right-1.5 top-1.5 z-10 flex h-7 w-7 items-center justify-center rounded-[5px] text-gray-400 transition-colors hover:bg-gray-100 hover:text-brand-700"
+        >
+            {muted ? <FiVolumeX className="h-4 w-4" /> : <FiVolume2 className="h-4 w-4" />}
+        </button>
+    );
+}
 
 // The hero photo is the launch button for the rocket orbiting it, aimed at the kaiju below (components/site/SeaBattle).
 // Press and hold to charge; the caption turns into a power meter with three levels:
@@ -47,6 +74,7 @@ export default function HeroPhoto() {
     const stage = useRef("idle");
     const holding = useRef(false);
     const awayTimer = useRef(0);
+    const stopHum = useRef(null);
 
     const setMeters = (c, u) => {
         charge.current = c;
@@ -77,6 +105,7 @@ export default function HeroPhoto() {
         if (holding.current || away) return;
         holding.current = true;
         start.current = performance.now();
+        stopHum.current = startCharge(FULL_MS / 1000, ULTIMATE_MS / 1000);
         enter("charging");
         frame.current = requestAnimationFrame(tick);
     };
@@ -97,6 +126,7 @@ export default function HeroPhoto() {
         if (!holding.current) return;
         holding.current = false;
         cancelAnimationFrame(frame.current);
+        stopHum.current?.();
         // Judged from the time held, not the last drawn frame, so a slow frame never costs a level
         const held = performance.now() - start.current;
         const shot = held >= FULL_MS + ULTIMATE_MS ? "ultimate" : held >= FULL_MS ? "100" : "50";
@@ -120,6 +150,7 @@ export default function HeroPhoto() {
             window.removeEventListener("blur", cancel);
             cancelAnimationFrame(frame.current);
             clearTimeout(awayTimer.current);
+            stopHum.current?.();
         };
     }, [finish]);
 
@@ -211,9 +242,10 @@ export default function HeroPhoto() {
             <figcaption
                 ref={captionRef}
                 style={{ "--charge": 0, "--ultra": 0 }}
-                className="relative mt-12 min-h-[58px] w-full rounded-xl border border-white/80 bg-white/75 px-4 py-2.5 text-center text-[14px] leading-snug text-gray-600 shadow-[0_6px_20px_-12px_rgba(16,21,31,0.3)]"
+                className="relative mt-12 min-h-[58px] w-full rounded-xl border border-white/80 bg-white/75 px-9 py-2.5 text-center text-[14px] leading-snug text-gray-600 shadow-[0_6px_20px_-12px_rgba(16,21,31,0.3)]"
             >
                 <span aria-hidden="true" className="absolute -top-[7px] left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-l border-t border-white/80 bg-white/75" />
+                <SoundToggle />
                 {charging ? (
                     <span className="flex flex-col gap-1.5" aria-live="polite">
                         <span className="flex items-center justify-between font-mono text-[12px] font-bold uppercase tracking-wider">

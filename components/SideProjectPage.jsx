@@ -29,7 +29,7 @@ function Clip({ clip }) {
                 {/* Plain <img> so the animated WebP keeps playing */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={clip.src} alt={tx(clip.title)} loading="lazy" width={1280} height={800} className="block h-auto w-full" />
-                <span className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                <span className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-[5px] bg-black/60 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
                     <FiMaximize2 className="h-4 w-4" />
                 </span>
             </a>
@@ -93,7 +93,7 @@ export default function SideProjectPage({ slug }) {
                 <div className="mt-16 flex justify-center">
                     <Link
                         href="/experience"
-                        className="inline-flex items-center gap-2 rounded-full border border-gray-300 bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 transition-colors hover:border-primary hover:text-primary"
+                        className="inline-flex items-center gap-2 rounded-[5px] border border-gray-300 bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 transition-colors hover:border-primary hover:text-primary"
                     >
                         <FiArrowLeft /> {tx({ th: "กลับไปหน้าประสบการณ์", en: "Back to experience" })}
                     </Link>

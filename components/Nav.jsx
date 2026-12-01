@@ -9,8 +9,8 @@ const links = ["Home", "Live", "Experience", "Journey", "About", "Contact"];
 const VARIANTS = {
   // Top bar: quiet text links in a frosted pill, the active one gets a soft fill
   bar: {
-    list: "flex items-center gap-0.5 rounded-full border border-black/[0.06] bg-white/75 p-1 shadow-[0_1px_2px_rgba(16,21,31,0.04)] backdrop-blur-md",
-    link: "inline-flex h-9 items-center rounded-full px-4 text-[14px] font-medium text-gray-500 transition-colors duration-200 hover:text-primary [&.active-nav-link]:bg-brand-50 [&.active-nav-link]:text-brand-700",
+    list: "flex items-center gap-0.5 rounded-[7px] border border-black/[0.06] bg-white/75 p-1 shadow-[0_1px_2px_rgba(16,21,31,0.04)] backdrop-blur-md",
+    link: "inline-flex h-9 items-center rounded-[5px] px-4 text-[14px] font-medium text-gray-500 transition-colors duration-200 hover:text-primary [&.active-nav-link]:bg-brand-50 [&.active-nav-link]:text-brand-700",
   },
   // Pop-up menu: large stacked links
   menu: {

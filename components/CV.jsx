@@ -637,16 +637,16 @@ ${form.phone}`;
                     กรอกข้อมูลเพื่อสร้างอีเมล
                   </h3>
                   <div className="flex gap-2">
-                    <div className="bg-gray-200 p-1 rounded-full flex text-xs font-semibold">
+                    <div className="bg-gray-200 p-1 rounded-[7px] flex text-xs font-semibold">
                       <button
                         onClick={() => setLanguage("TH")}
-                        className={`px-3 py-1 rounded-full ${language === "TH" ? "bg-white shadow-sm" : "text-gray-500"}`}
+                        className={`px-3 py-1 rounded-[4px] ${language === "TH" ? "bg-white shadow-sm" : "text-gray-500"}`}
                       >
                         TH
                       </button>
                       <button
                         onClick={() => setLanguage("EN")}
-                        className={`px-3 py-1 rounded-full ${language === "EN" ? "bg-white shadow-sm" : "text-gray-500"}`}
+                        className={`px-3 py-1 rounded-[4px] ${language === "EN" ? "bg-white shadow-sm" : "text-gray-500"}`}
                       >
                         EN
                       </button>
@@ -1328,7 +1328,7 @@ ${form.phone}`;
               initial={{ y: 50, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: 50, opacity: 0 }}
-              className="fixed bottom-10 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white px-6 py-3 rounded-full shadow-lg z-[100]"
+              className="fixed bottom-10 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white px-6 py-3 rounded-[5px] shadow-lg z-[100]"
             >
               {toastMessage}
             </motion.div>
@@ -1401,7 +1401,7 @@ ${form.phone}`;
               onClick={() => setLightbox(true)}
             >
               <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-black/0 transition-colors group-hover:bg-black/5">
-                <span className="rounded-full bg-white/90 px-4 py-2 text-sm font-medium text-slate-700 opacity-0 shadow-sm backdrop-blur transition-all group-hover:opacity-100">
+                <span className="rounded-[5px] bg-white/90 px-4 py-2 text-sm font-medium text-slate-700 opacity-0 shadow-sm backdrop-blur transition-all group-hover:opacity-100">
                   {L("zoom")}
                 </span>
               </div>

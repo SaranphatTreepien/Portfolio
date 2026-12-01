@@ -48,14 +48,14 @@ export default function ProjectsIndex() {
                                     role="tab"
                                     aria-selected={active}
                                     onClick={() => setFilter(item.value)}
-                                    className={`relative inline-flex h-10 items-center gap-2 rounded-full border px-4 text-[14px] font-medium transition-colors ${
+                                    className={`relative inline-flex h-10 items-center gap-2 rounded-[5px] border px-4 text-[14px] font-medium transition-colors ${
                                         active ? "border-brand-600 text-white" : "border-gray-200 bg-white text-gray-600 hover:border-gray-300 hover:text-primary"
                                     }`}
                                 >
                                     {active && (
-                                        <motion.span layoutId="project-filter" className="absolute inset-0 -z-0 rounded-full bg-brand-600" transition={{ type: "spring", stiffness: 420, damping: 34 }} />
+                                        <motion.span layoutId="project-filter" className="absolute inset-0 -z-0 rounded-[5px] bg-brand-600" transition={{ type: "spring", stiffness: 420, damping: 34 }} />
                                     )}
-                                    {item.color && <span className="relative h-1.5 w-1.5 rounded-full" style={{ background: active ? "#fff" : item.color }} />}
+                                    {item.color && <span className="relative h-2.5 w-[3px]" style={{ background: active ? "#fff" : item.color }} />}
                                     <span className="relative">{item.label}</span>
                                     <span className={`relative tabular-nums ${active ? "text-white/70" : "text-gray-400"}`}>{item.count}</span>
                                 </button>

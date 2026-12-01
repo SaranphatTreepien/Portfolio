@@ -9,7 +9,8 @@ import { useLang } from "../LanguageProvider";
 import { THEME_EVENT } from "../site/ThemeToggle";
 
 // Light theme to match the page; topic colors come from topics.js
-const YEAR_COLOR = "#26a99e";
+// Years follow the daily accent colour (read from the --b500 token when drawing)
+const YEAR_COLOR = "rgb(var(--b500))";
 const PLAIN_PROJECT_COLOR = "#cbd5e1";
 const BEST_RING = "#f59e0b";
 const YEAR_SPACING = 260;
@@ -111,6 +112,8 @@ export default function ExperienceGraph({ projects, focusTab = "all", onSelectFi
         const css = getComputedStyle(document.documentElement);
         const token = (name, alpha = 1) => `rgb(${css.getPropertyValue(name).trim() || "16 21 31"} / ${alpha})`;
         const ink = token("--ink");
+        const yearColor = token("--b500");
+        const colorOf = (node) => (node.kind === "year" ? yearColor : node.color);
 
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, width, height);
@@ -122,7 +125,7 @@ export default function ExperienceGraph({ projects, focusTab = "all", onSelectFi
             const touchesHover = hovered && (source === hovered || target === hovered);
             const focused = isFocused(source) && isFocused(target);
             ctx.globalAlpha = touchesHover ? 0.85 : hovered ? 0.04 : focused ? (link.kind === "timeline" ? 0.5 : 0.16) : 0.05;
-            ctx.strokeStyle = touchesHover ? hovered.color : link.kind === "timeline" ? YEAR_COLOR : token("--g500");
+            ctx.strokeStyle = touchesHover ? colorOf(hovered) : link.kind === "timeline" ? yearColor : token("--g500");
             ctx.lineWidth = (touchesHover ? 1.6 : link.kind === "timeline" ? 2 : 0.8) / k;
             ctx.setLineDash(link.kind === "timeline" ? [6 / k, 6 / k] : []);
             ctx.beginPath();
@@ -138,9 +141,9 @@ export default function ExperienceGraph({ projects, focusTab = "all", onSelectFi
             const isHub = node.kind !== "project";
             ctx.globalAlpha = !lit ? 0.12 : focused ? 1 : 0.18;
 
-            ctx.shadowColor = node.color;
+            ctx.shadowColor = colorOf(node);
             ctx.shadowBlur = isHub || node === hovered ? 10 : 0;
-            ctx.fillStyle = node.color;
+            ctx.fillStyle = colorOf(node);
             ctx.beginPath();
             ctx.arc(node.x, node.y, node === hovered ? node.r + 2 : node.r, 0, Math.PI * 2);
             ctx.fill();
@@ -149,12 +152,12 @@ export default function ExperienceGraph({ projects, focusTab = "all", onSelectFi
             // The year being read in the list beside the graph gets a soft ring
             if (node.kind === "year" && node.value === peekYear && focusTab === "all") {
                 ctx.globalAlpha = 0.35;
-                ctx.fillStyle = YEAR_COLOR;
+                ctx.fillStyle = yearColor;
                 ctx.beginPath();
                 ctx.arc(node.x, node.y, node.r + 8, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.globalAlpha = 1;
-                ctx.strokeStyle = YEAR_COLOR;
+                ctx.strokeStyle = yearColor;
                 ctx.lineWidth = 2 / k;
                 ctx.beginPath();
                 ctx.arc(node.x, node.y, node.r + 8, 0, Math.PI * 2);

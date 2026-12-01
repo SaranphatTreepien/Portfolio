@@ -41,7 +41,7 @@ export default function LumaModal({ open, onClose }) {
             <button
               type="button"
               onClick={onClose}
-              className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 text-gray-500 transition-colors hover:bg-gray-200 hover:text-primary"
+              className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-[5px] bg-gray-100 text-gray-500 transition-colors hover:bg-gray-200 hover:text-primary"
               aria-label={t("hero.close")}
             >
               <FiX className="h-4 w-4" />
@@ -59,7 +59,7 @@ export default function LumaModal({ open, onClose }) {
                 href={LUMA_PROFILE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary/90"
+                className="mt-5 flex w-full items-center justify-center gap-2 rounded-[5px] bg-brand-600 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
               >
                 {t("hero.lumaView")} <FiArrowRight className="h-4 w-4" />
               </a>

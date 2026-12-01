@@ -65,7 +65,7 @@ const WorkItem = ({ slug, category, specialTopic, specialTopics, img, title, cre
             <div className="absolute bottom-4 left-4 z-20">
               <div className="
       relative overflow-hidden cursor-default
-      flex items-center gap-1.5 px-3 py-1.5 rounded-full 
+      flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] 
       
       /* --- 1. ปรับพื้นหลังเป็นสีเหลืองทอง (Solid Yellow) --- */
       bg-yellow-400 
@@ -133,7 +133,7 @@ const WorkItem = ({ slug, category, specialTopic, specialTopics, img, title, cre
 
         {/* Title & Arrow Row */}
         <Link href={`/work/${slug}`} className="flex items-start justify-between gap-4 group/title">
-          <h3 className="text-2xl font-bold text-gray-800 leading-tight transition-colors duration-300 group-hover/title:text-accent">
+          <h3 className="text-2xl font-bold text-gray-800 leading-tight transition-colors duration-300 group-hover/title:text-brand-600">
             {title}
           </h3>
 
@@ -143,7 +143,7 @@ const WorkItem = ({ slug, category, specialTopic, specialTopics, img, title, cre
             border border-gray-200 bg-white 
             flex items-center justify-center 
             text-gray-400 transition-all duration-300 
-            group-hover/title:bg-accent group-hover/title:border-accent group-hover/title:text-white
+            group-hover/title:bg-brand-600 group-hover/title:border-brand-600 group-hover/title:text-white
             group-hover/title:rotate-45
           ">
             <FiArrowUpRight className="text-xl" />
@@ -160,12 +160,12 @@ const WorkItem = ({ slug, category, specialTopic, specialTopics, img, title, cre
               className="
                 inline-flex items-center gap-2 px-3 py-1.5 -ml-3
                 rounded-lg text-sm font-medium text-gray-500 
-                hover:text-accent hover:bg-accent/5 
+                hover:text-brand-600 hover:bg-brand-600/5 
                 transition-all duration-300
               "
             >
               <FiLink className="w-4 h-4" />
-              <span className="truncate max-w-[200px] border-b border-transparent hover:border-accent/30">
+              <span className="truncate max-w-[200px] border-b border-transparent hover:border-brand-600/30">
                 {link.replace(/^https?:\/\//, '')}
               </span>
             </a>

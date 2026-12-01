@@ -1,12 +1,16 @@
 // src/app/api/reset-data/route.js
 import { NextResponse } from "next/server";
 import clientPromise from "@/lib/mongodb";
+import { requireAdmin } from '@/lib/adminAuth';
 
 // 👇 ตรวจสอบชื่อ Collection ให้ดีนะครับ (projects หรือ projects_content)
 const DB_NAME = 'my_portfolio';
 const COLLECTION_NAME = 'projects'; // หรือ 'projects_content' ตามที่คุณใช้จริง
 
 export async function DELETE(request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     const client = await clientPromise;
     const db = client.db(DB_NAME);

@@ -92,7 +92,7 @@ function Shot({ src, alt, sizes = "(max-width: 768px) 100vw, 580px" }) {
             className="group relative block overflow-hidden rounded-xl border border-gray-200 bg-white shadow-[0_18px_50px_-24px_rgba(16,21,31,0.35)]"
         >
             <Image src={src} alt={alt} width={1600} height={900} sizes={sizes} className="block h-auto w-full" />
-            <span className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+            <span className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-[5px] bg-black/60 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
                 <FiMaximize2 className="h-4 w-4" />
             </span>
         </a>
@@ -216,7 +216,7 @@ export default function SmartClassroomPage() {
                 <div className="mt-16 flex justify-center">
                     <a
                         href="/#Experience"
-                        className="inline-flex items-center gap-2 rounded-full border border-gray-300 bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 hover:border-primary hover:text-primary transition-colors"
+                        className="inline-flex items-center gap-2 rounded-[5px] border border-gray-300 bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 hover:border-primary hover:text-primary transition-colors"
                     >
                         ← {tx({ th: "กลับ Portfolio", en: "Back to portfolio" })}
                     </a>

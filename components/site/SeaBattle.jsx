@@ -4,6 +4,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLang } from "../LanguageProvider";
 import { Rocket } from "./RocketOrbit";
+import { playBlast, playLaunch, playRoar } from "./sfx";
+import { SEA_ARMAGEDDON } from "./OceanBackground";
 
 // Mascots under the hero photo: a cute green kaiju and a giant orange cat, both half in a little strip of sea, squabbling.
 // Click (or tap) one: the cat hops with a "meow" and hearts, the kaiju sneezes a puff of bubbles.
@@ -17,10 +19,6 @@ import { Rocket } from "./RocketOrbit";
 // the water for a few seconds, then rises again with full HP.
 
 const DARK = "#1f2937";
-const KAIJU = "#5fb86a";
-const KAIJU_SHADE = "#4a9c56";
-const BELLY = "#d6f2bd";
-const SPIKE = "#9fe7de";
 const CAT = "#f4a259";
 const CAT_STRIPE = "#d9803a";
 const CREAM = "#fde7c8";
@@ -28,31 +26,78 @@ const PINK = "#ff9db0";
 
 const SPIKES = ["M60 30 L 50 10 L 72 24 Z", "M47 52 L 28 40 L 53 40 Z", "M39 78 L 18 70 L 43 65 Z", "M34 104 L 14 100 L 36 91 Z"];
 
-const Kaiju = () => (
+// Five kaiju take turns: each K.O. brings the next one up out of the water. Same drawing, new colours and a small
+// extra each, so they cost nothing to load. `hp` varies a little so some fights last longer.
+export const KAIJUS = [
+    { name: "GODZILLA", hp: 150, body: "#5fb86a", shade: "#4a9c56", belly: "#d6f2bd", line: "#b9e09c", spike: "#9fe7de", iris: DARK },
+    { name: "FROST KAIJU", hp: 150, body: "#7cc4ec", shade: "#5aa6d3", belly: "#e8f6ff", line: "#bfe3f7", spike: "#ffffff", iris: "#1e3a8a", extra: "frost" },
+    { name: "LAVA KAIJU", hp: 200, body: "#e2603f", shade: "#b8442b", belly: "#ffd59a", line: "#f7b267", spike: "#ffd23f", iris: DARK, extra: "lava" },
+    { name: "ROBO KAIJU", hp: 250, body: "#9aa5b1", shade: "#76818d", belly: "#d9dee4", line: "#b7c0c9", spike: "#60a5fa", iris: "#ef4444", extra: "robo" },
+    { name: "GOLDEN KAIJU", hp: 300, body: "#e8b931", shade: "#c99a1c", belly: "#fff3c4", line: "#f5d978", spike: "#fff7d6", iris: DARK, extra: "crown" },
+];
+
+// Small add-ons drawn on top of the shared body
+const EXTRAS = {
+    frost: (
+        <g stroke="#e0f2fe" strokeWidth="2" strokeLinecap="round">
+            <path d="M70 100 v14 M63 107 h14 M65 102 l10 10 M75 102 l-10 10" />
+            <path d="M96 128 v10 M91 133 h10" />
+        </g>
+    ),
+    lava: (
+        <g stroke="#ffd23f" strokeWidth="2.4" strokeLinecap="round" fill="none" opacity="0.85">
+            <path d="M40 112 l8 6 l-4 8 l8 6" />
+            <path d="M70 44 l6 6 l-3 6" />
+        </g>
+    ),
+    robo: (
+        <g>
+            <path d="M80 28 V 14" stroke="#76818d" strokeWidth="3" />
+            <circle cx="80" cy="12" r="4" fill="#ef4444" />
+            {[104, 124, 144].map((y) => (
+                <circle key={y} cx="48" cy={y} r="2.4" fill="#5c6670" />
+            ))}
+            <rect x="64" y="108" width="20" height="10" rx="2" fill="#60a5fa" opacity="0.8" />
+        </g>
+    ),
+    crown: (
+        <g>
+            <path d="M64 32 L 66 14 L 74 24 L 82 10 L 90 24 L 98 14 L 100 32 Z" fill="#facc15" stroke="#ca8a04" strokeWidth="2" strokeLinejoin="round" />
+            <circle cx="82" cy="24" r="2.6" fill="#ef4444" />
+        </g>
+    ),
+};
+
+const Kaiju = ({ v }) => (
     <svg className="kaiju" viewBox="0 0 150 160" aria-hidden="true">
         <g className="kaiju-body">
-            <path d="M32 128 C 8 124 2 102 12 92 C 18 108 26 114 42 114 Z" fill={KAIJU_SHADE} />
-            <g stroke={SPIKE} strokeWidth="4" strokeLinejoin="round" fill={SPIKE}>
-                {SPIKES.map((d) => <path key={d} d={d} />)}
+            <path d="M32 128 C 8 124 2 102 12 92 C 18 108 26 114 42 114 Z" fill={v.shade} />
+            <g stroke={v.spike} strokeWidth="4" strokeLinejoin="round" fill={v.spike}>
+                {SPIKES.map((d) => (
+                    <path key={d} d={d} />
+                ))}
             </g>
             {/* Brighter copy of the spikes that fades in while charging */}
             <g className="kaiju-charge" stroke="#e6fdff" strokeWidth="4" strokeLinejoin="round" fill="#e6fdff">
-                {SPIKES.map((d) => <path key={d} d={d} />)}
+                {SPIKES.map((d) => (
+                    <path key={d} d={d} />
+                ))}
             </g>
-            <ellipse cx="62" cy="120" rx="38" ry="44" fill={KAIJU} />
-            <ellipse cx="74" cy="124" rx="20" ry="30" fill={BELLY} />
-            <path d="M60 112 H 88 M58 124 H 90 M60 136 H 88" stroke="#b9e09c" strokeWidth="2" strokeLinecap="round" />
-            <ellipse cx="82" cy="58" rx="34" ry="30" fill={KAIJU} />
-            <ellipse cx="108" cy="67" rx="19" ry="13" fill={KAIJU} />
+            <ellipse cx="62" cy="120" rx="38" ry="44" fill={v.body} />
+            <ellipse cx="74" cy="124" rx="20" ry="30" fill={v.belly} />
+            <path d="M60 112 H 88 M58 124 H 90 M60 136 H 88" stroke={v.line} strokeWidth="2" strokeLinecap="round" />
+            <ellipse cx="82" cy="58" rx="34" ry="30" fill={v.body} />
+            <ellipse cx="108" cy="67" rx="19" ry="13" fill={v.body} />
             <circle cx="121" cy="61" r="1.7" fill={DARK} />
             <circle cx="92" cy="48" r="7.5" fill="#fff" />
-            <circle cx="94.5" cy="49" r="4.2" fill={DARK} />
+            <circle cx="94.5" cy="49" r="4.2" fill={v.iris} />
             <circle cx="96" cy="47.2" r="1.5" fill="#fff" />
             <path d="M83 37 L 100 42" stroke={DARK} strokeWidth="3" strokeLinecap="round" />
             <ellipse cx="101" cy="63" rx="5" ry="3" fill={PINK} opacity="0.7" />
             <path d="M111 74 Q 119 82 128 72" stroke={DARK} strokeWidth="2.6" fill="#7b2d3a" strokeLinecap="round" />
             <path d="M115 76 L 117.5 80.5 L 120 77 Z" fill="#fff" />
-            <path d="M88 96 C 101 91 111 95 109 104 C 101 107 94 105 88 102 Z" fill={KAIJU} />
+            <path d="M88 96 C 101 91 111 95 109 104 C 101 107 94 105 88 102 Z" fill={v.body} />
+            {v.extra && EXTRAS[v.extra]}
         </g>
     </svg>
 );
@@ -148,7 +193,6 @@ export const ROCKET_FIRE = "rocket-fire";
 export const FLIGHT_MS = { 50: 700, 100: 850, ultimate: 1100 };
 const HIT_MS = { 50: 1400, 100: 1700, ultimate: 3600 };
 const ROCKET_WIDTH = { 50: 24, 100: 34, ultimate: 50 };
-const MAX_HP = 150;
 const DAMAGE = { 50: 50, 100: 100 };
 // How long after the hit it falls (ULTIMATE waits for it to come down from the sky), stays down, and rises
 const KO_DELAY_MS = { 50: 450, 100: 450, ultimate: 2300 };
@@ -156,15 +200,15 @@ const DOWN_MS = 3200;
 const RISE_MS = 900;
 
 // The kaiju's health bar: green, then yellow, then red; a pale trail shows the chunk just lost
-function HealthBar({ hp, label }) {
-    const ratio = hp / MAX_HP;
+function HealthBar({ hp, max, label }) {
+    const ratio = hp / max;
     const tone = ratio > 0.5 ? "is-high" : ratio > 0.2 ? "is-mid" : "is-low";
     return (
         <div className={`hp ${tone}`}>
             <span className="hp-head">
                 <span>{label}</span>
                 <span className="tabular-nums">
-                    {hp}/{MAX_HP}
+                    {hp}/{max}
                 </span>
             </span>
             <span className="hp-track">
@@ -282,10 +326,13 @@ export default function SeaBattle() {
     const missileId = useRef(0);
 
     // Health, and the K.O. cycle: alive → down (at 0 HP) → rising (full HP again) → alive
-    const [hp, setHp] = useState(MAX_HP);
+    const [round, setRound] = useState(0);
+    const kaiju = KAIJUS[round % KAIJUS.length];
+    const roundRef = useRef(0);
+    const [hp, setHp] = useState(KAIJUS[0].hp);
     const [ko, setKo] = useState("alive");
     const [damage, setDamage] = useState({ n: 0, amount: 0 });
-    const hpRef = useRef(MAX_HP);
+    const hpRef = useRef(KAIJUS[0].hp);
     const koRef = useRef("alive");
     const koTimers = useRef([]);
     const setKoState = (state) => {
@@ -294,6 +341,9 @@ export default function SeaBattle() {
     };
 
     const land = useRef((level) => {
+        playBlast(level);
+        // ULTIMATE also wrecks the sea in the background for a few seconds
+        if (level === "ultimate") window.dispatchEvent(new Event(SEA_ARMAGEDDON));
         setHit((h) => ({ n: h.n + 1, level, on: true }));
         clearTimeout(hitTimer.current);
         hitTimer.current = setTimeout(() => setHit((h) => ({ ...h, on: false })), HIT_MS[level]);
@@ -304,14 +354,22 @@ export default function SeaBattle() {
         hpRef.current -= amount;
         setHp(hpRef.current);
         setDamage((d) => ({ n: d.n + 1, amount }));
-        if (hpRef.current > 0) return;
+        if (hpRef.current > 0) return playRoar("hurt");
 
         koRef.current = "dying";
         const after = (ms, fn) => koTimers.current.push(setTimeout(fn, ms));
-        after(KO_DELAY_MS[level], () => setKoState("down"));
+        after(KO_DELAY_MS[level], () => {
+            playRoar("ko");
+            setKoState("down");
+        });
+        // The next kaiju rises out of the water
         after(KO_DELAY_MS[level] + DOWN_MS, () => {
-            hpRef.current = MAX_HP;
-            setHp(MAX_HP);
+            roundRef.current += 1;
+            const next = KAIJUS[roundRef.current % KAIJUS.length];
+            hpRef.current = next.hp;
+            setRound(roundRef.current);
+            setHp(next.hp);
+            playRoar("rise");
             setKoState("rising");
         });
         after(KO_DELAY_MS[level] + DOWN_MS + RISE_MS, () => setKoState("alive"));
@@ -324,6 +382,7 @@ export default function SeaBattle() {
             const target = kaijuRef.current?.getBoundingClientRect();
             if (!target?.width) return;
             const level = FLIGHT_MS[event.detail?.power] ? event.detail.power : "50";
+            playLaunch(level);
             if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return land(level);
             const from = event.detail?.from ?? { x: target.left, y: target.top - 200 };
             // Aim at the kaiju's head
@@ -350,14 +409,14 @@ export default function SeaBattle() {
                     ko === "down" ? "is-ko" : ko === "rising" ? "is-rising" : ""
                 }`}
             >
-                <HealthBar hp={hp} label="GODZILLA" />
+                <HealthBar hp={hp} max={kaiju.hp} label={kaiju.name} />
                 {damage.n > 0 && (
                     <span key={`dmg-${damage.n}`} className="hp-damage">
                         -{damage.amount}
                     </span>
                 )}
                 {ko === "down" && <span className="ko-badge">K.O.</span>}
-                <Kaiju />
+                <Kaiju v={kaiju} />
                 {hit.on && (
                     <div key={`hit-${hit.n}`} className={`mascot-react blast blast--${hit.level}`}>
                         <span className="blast-ring" />

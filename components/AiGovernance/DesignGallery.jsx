@@ -39,7 +39,7 @@ export default function DesignGallery({ pages }) {
                                 sizes="(max-width: 1200px) 100vw, 1170px"
                                 className="block h-auto w-full"
                             />
-                            <span className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                            <span className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-[5px] bg-black/60 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
                                 <FiMaximize2 className="h-4 w-4" />
                             </span>
                         </a>

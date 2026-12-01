@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { THEME_EVENT } from "./ThemeToggle";
 import { THEME_KEY, autoMode, skyAt } from "./theme";
@@ -175,13 +175,67 @@ const GULLS = [
     [25, 15, 64, -25],
 ];
 
+// An ULTIMATE shot (components/site/SeaBattle) fires this event; the sea is wrecked for ARMAGEDDON_MS, then settles
+export const SEA_ARMAGEDDON = "sea-armageddon";
+const ARMAGEDDON_MS = 6000;
+const SPOUTS = [["60%", "0s"], ["80%", "0.12s"], ["68%", "0.3s"], ["88%", "0.45s"], ["52%", "0.6s"]];
+// [size px, sideways px, height px, spin, delay]
+const DEBRIS = [
+    [10, -260, -220, 400, 0], [7, -150, -300, -500, 0.05], [12, -60, -340, 300, 0.1], [6, 40, -280, -420, 0],
+    [9, 140, -320, 520, 0.08], [8, 240, -240, -360, 0.12], [11, 330, -180, 460, 0.04], [6, -340, -160, -300, 0.15],
+];
+// [left, bottom, width]
+const SCORCH = [["72%", "12%", "220px"], ["58%", "20%", "140px"], ["85%", "24%", "120px"], ["64%", "6%", "180px"]];
+const STEAM = [["70%", "14%", "0.6s"], ["60%", "20%", "1s"], ["84%", "22%", "0.8s"], ["76%", "8%", "1.4s"], ["55%", "12%", "1.8s"]];
+
+function useArmageddon() {
+    const [blast, setBlast] = useState(0);
+    useEffect(() => {
+        let timer = 0;
+        const onBlast = () => {
+            setBlast((n) => n + 1);
+            clearTimeout(timer);
+            timer = setTimeout(() => setBlast(0), ARMAGEDDON_MS);
+        };
+        window.addEventListener(SEA_ARMAGEDDON, onBlast);
+        return () => {
+            window.removeEventListener(SEA_ARMAGEDDON, onBlast);
+            clearTimeout(timer);
+        };
+    }, []);
+    return blast;
+}
+
+function Armageddon() {
+    return (
+        <div className="arma">
+            <div className="arma-sky" />
+            {SCORCH.map(([x, y, w]) => (
+                <span key={x + y} className="arma-scorch" style={{ "--x": x, "--y": y, "--w": w }} />
+            ))}
+            <span className="arma-shock" />
+            <span className="arma-shock arma-shock--late" />
+            {SPOUTS.map(([x, d]) => (
+                <span key={x} className="arma-spout" style={{ "--x": x, "--d": d }} />
+            ))}
+            {DEBRIS.map(([size, dx, up, r, d], i) => (
+                <span key={i} className="arma-debris" style={{ "--s": `${size}px`, "--dx": `${dx}px`, "--up": `${up}px`, "--r": `${r}deg`, "--d": `${d}s` }} />
+            ))}
+            {STEAM.map(([x, y, d]) => (
+                <span key={x + y} className="arma-steam" style={{ "--x": x, "--y": y, "--d": d }} />
+            ))}
+        </div>
+    );
+}
+
 export default function OceanBackground() {
     const pathname = usePathname();
     const calm = pathname !== "/";
     useSkyClock();
+    const blast = useArmageddon();
 
     return (
-        <div aria-hidden="true" className={`ocean ${calm ? "ocean--calm" : ""}`}>
+        <div aria-hidden="true" className={`ocean ${calm ? "ocean--calm" : ""} ${blast ? "is-armageddon" : ""}`}>
             <div className="sky-stars">
                 {STARS.map(([x, y, size, twinkle], i) => (
                     <span
@@ -229,6 +283,8 @@ export default function OceanBackground() {
                 <Wave d={NEAR} n={3} />
                 <Yacht />
             </div>
+            {/* key: a second ULTIMATE during the first restarts the wreckage */}
+            {blast > 0 && <Armageddon key={blast} />}
         </div>
     );
 }

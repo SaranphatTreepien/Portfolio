@@ -21,7 +21,7 @@ export default function AiGovernancePage() {
         <a
             href={designPdf}
             download
-            className="inline-flex shrink-0 items-center gap-2 rounded-full border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 hover:border-primary hover:text-primary transition-colors"
+            className="inline-flex shrink-0 items-center gap-2 rounded-[5px] border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 hover:border-primary hover:text-primary transition-colors"
             aria-label={tx({ th: "ดาวน์โหลด Product design (PDF)", en: "Download the product design (PDF)" })}
         >
             <FiDownload className="h-4 w-4" />
@@ -68,7 +68,7 @@ export default function AiGovernancePage() {
                         <a
                             href={designPdf}
                             download
-                            className="inline-flex items-center gap-2 rounded-full border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:border-primary hover:text-primary transition-colors"
+                            className="inline-flex items-center gap-2 rounded-[5px] border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:border-primary hover:text-primary transition-colors"
                         >
                             <FiDownload /> {tx({ th: "ดาวน์โหลดเล่ม PDF", en: "Download PDF" })}
                         </a>

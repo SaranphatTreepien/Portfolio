@@ -59,7 +59,7 @@ function CopyEmail() {
             type="button"
             onClick={copy}
             aria-label={t("about.copy")}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-brand-50 hover:text-brand-700"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[5px] text-gray-400 transition-colors hover:bg-brand-50 hover:text-brand-700"
         >
             {copied ? <FiCheck className="text-brand-600" /> : <FiCopy className="h-3.5 w-3.5" />}
         </button>

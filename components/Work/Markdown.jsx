@@ -27,23 +27,23 @@ const chipifyTechLines = (source) => {
 const themes = {
     light: {
         h2: "text-xl md:text-2xl font-bold text-gray-900",
-        h3: "text-[#2f9c93]",
+        h3: "text-brand-600",
         p: "text-gray-600",
         strong: "text-gray-900",
         li: "bg-gray-50/80 border-gray-100 text-gray-600",
-        dot: "bg-[#7edad2]",
-        chip: "bg-[#7edad2]/15 text-[#1f7f77] border-[#7edad2]/30",
-        a: "text-[#2f9c93] hover:text-[#1f7f77]",
+        dot: "bg-brand-400",
+        chip: "bg-brand-500/15 text-brand-700 border-brand-500/30",
+        a: "text-brand-600 hover:text-brand-700",
     },
     dark: {
         h2: "text-xl md:text-2xl font-bold text-white",
-        h3: "text-[#7edad2]",
+        h3: "text-brand-400",
         p: "text-gray-300",
         strong: "text-white",
         li: "bg-white/5 border-white/10 text-gray-300",
-        dot: "bg-[#7edad2]",
-        chip: "bg-[#7edad2]/15 text-[#a6ebe4] border-[#7edad2]/30",
-        a: "text-[#7edad2] hover:text-[#a6ebe4]",
+        dot: "bg-brand-400",
+        chip: "bg-brand-500/15 text-brand-300 border-brand-500/30",
+        a: "text-brand-400 hover:text-brand-300",
     },
 };
 
@@ -77,7 +77,7 @@ export default function Markdown({ children, tone = "light" }) {
                         </li>
                     ),
                     code: ({ children }) => (
-                        <code className={`${t.chip} mr-2 mb-2 inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold font-secondary [pre>&]:m-0 [pre>&]:block [pre>&]:whitespace-pre [pre>&]:rounded-none [pre>&]:border-0 [pre>&]:bg-transparent [pre>&]:p-0 [pre>&]:[font-family:ui-monospace,monospace] [pre>&]:font-normal [pre>&]:text-gray-100`}>
+                        <code className={`${t.chip} mr-2 mb-2 inline-flex items-center rounded-[3px] border px-3 py-1 text-xs font-semibold font-secondary [pre>&]:m-0 [pre>&]:block [pre>&]:whitespace-pre [pre>&]:rounded-none [pre>&]:border-0 [pre>&]:bg-transparent [pre>&]:p-0 [pre>&]:[font-family:ui-monospace,monospace] [pre>&]:font-normal [pre>&]:text-gray-100`}>
                             {children}
                         </code>
                     ),

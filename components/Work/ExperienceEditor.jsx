@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FiArrowLeft, FiArrowRight, FiEdit2, FiPlus, FiStar, FiTrash2 } from "react-icons/fi";
 import Markdown from "./Markdown";
+import { uploadImage } from "@/lib/uploadImage";
 import { useLang } from "../LanguageProvider";
 import { TOPIC_STYLE, isYearCategory, topicsOf } from "./topics";
 import { CoverFrame, ExternalLink, NeighborNav, PhotoGrid, PhotoViewer, hasText, imagesOf } from "./ExperienceView";
@@ -159,21 +160,8 @@ export default function ExperienceEditor({ slug }) {
 
     // ✅ 3. ฟังก์ชันอัปโหลดไป Cloudinary
     const uploadToCloudinary = async (file) => {
-        const formData = new FormData();
-        formData.append("file", file);
-        formData.append("upload_preset", process.env.NEXT_PUBLIC_CLOUDINARY_PRESET);
-        formData.append("cloud_name", process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME);
-
         try {
-            const res = await fetch(`https://api.cloudinary.com/v1_1/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload`, {
-                method: "POST",
-                body: formData,
-            });
-
-            const data = await res.json();
-            if (!res.ok) throw new Error(data.error?.message || "Upload failed");
-
-            return data.secure_url; // ได้ Link รูปกลับมา
+            return await uploadImage(file);
         } catch (error) {
             console.error("Cloudinary Error:", error);
             throw error;

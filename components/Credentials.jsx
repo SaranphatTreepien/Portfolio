@@ -149,7 +149,7 @@ export default function Credentials() {
     ].join(" · ");
 
     const arrowClass =
-        "inline-flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700 transition-colors hover:border-gray-400 disabled:cursor-default disabled:opacity-40 disabled:hover:border-gray-200";
+        "inline-flex h-11 w-11 items-center justify-center rounded-[5px] border border-gray-200 bg-white text-gray-700 transition-colors hover:border-gray-400 disabled:cursor-default disabled:opacity-40 disabled:hover:border-gray-200";
 
     return (
         <section id="Credentials" className="relative scroll-mt-16 border-t border-gray-200 py-14 lg:scroll-mt-0 lg:py-16">
@@ -177,7 +177,7 @@ export default function Credentials() {
                     <button
                         type="button"
                         onClick={() => setLumaOpen(true)}
-                        className="inline-flex h-10 items-center gap-2 rounded-full border border-gray-200 bg-white px-4 text-[14px] font-medium text-gray-700 transition-colors hover:border-gray-400 hover:text-primary"
+                        className="inline-flex h-10 items-center gap-2 rounded-[5px] border border-gray-200 bg-white px-4 text-[14px] font-medium text-gray-700 transition-colors hover:border-gray-400 hover:text-primary"
                     >
                         <FiCalendar className="text-gray-400" /> {t("cred.luma")}
                     </button>
@@ -185,7 +185,7 @@ export default function Credentials() {
                         href={credlyProfileUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="group inline-flex h-10 items-center gap-2 rounded-full border border-gray-200 bg-white px-4 text-[14px] font-medium text-gray-700 transition-colors hover:border-gray-400 hover:text-primary"
+                        className="group inline-flex h-10 items-center gap-2 rounded-[5px] border border-gray-200 bg-white px-4 text-[14px] font-medium text-gray-700 transition-colors hover:border-gray-400 hover:text-primary"
                     >
                         {t("cred.viewAll")}
                         <FiArrowUpRight className="text-gray-400 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
@@ -195,7 +195,7 @@ export default function Credentials() {
 
             {/* Toolbar: which kind to show, and the carousel arrows */}
             <div className="container mx-auto mb-6 flex items-center gap-4">
-                <div role="tablist" aria-label={t("cred.title")} className="inline-flex rounded-full border border-gray-200 bg-white p-1">
+                <div role="tablist" aria-label={t("cred.title")} className="inline-flex rounded-[7px] border border-gray-200 bg-white p-1">
                     {KINDS.map((key) => {
                         const active = kind === key;
                         return (
@@ -205,7 +205,7 @@ export default function Credentials() {
                                 role="tab"
                                 aria-selected={active}
                                 onClick={() => setKind(key)}
-                                className={`inline-flex h-9 items-center gap-2 rounded-full px-4 text-[14px] font-medium transition-colors ${
+                                className={`inline-flex h-9 items-center gap-2 rounded-[4px] px-4 text-[14px] font-medium transition-colors ${
                                     active ? "bg-brand-600 text-white" : "text-gray-600 hover:text-primary"
                                 }`}
                             >

@@ -14,7 +14,7 @@ export function ProjectTopBar({ nav, action }) {
             <div className="container mx-auto flex h-14 items-center gap-2 sm:gap-3">
                 <Link
                     href="/#Experience"
-                    className="inline-flex shrink-0 items-center gap-2 rounded-full px-2 py-1.5 text-sm font-semibold text-gray-600 hover:text-primary transition-colors"
+                    className="inline-flex shrink-0 items-center gap-2 rounded-[5px] px-2 py-1.5 text-sm font-semibold text-gray-600 hover:text-primary transition-colors"
                 >
                     <FiArrowLeft className="h-4 w-4" />
                     <span className="hidden sm:inline">Portfolio</span>
@@ -24,7 +24,7 @@ export function ProjectTopBar({ nav, action }) {
                         <a
                             key={href}
                             href={href}
-                            className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-1.5 text-xs font-semibold text-gray-600 hover:bg-gray-100 hover:text-primary transition-colors sm:px-3 sm:text-sm"
+                            className="inline-flex shrink-0 items-center gap-1.5 rounded-[5px] px-2 py-1.5 text-xs font-semibold text-gray-600 hover:bg-gray-100 hover:text-primary transition-colors sm:px-3 sm:text-sm"
                         >
                             <Icon className="hidden h-4 w-4 sm:block" />
                             {tx(label)}
@@ -109,7 +109,7 @@ export function DemoFrame({ demo, projectName, children }) {
                     href={src}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 transition-colors"
+                    className="inline-flex w-fit shrink-0 items-center gap-2 rounded-[5px] bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 transition-colors"
                 >
                     <FiMaximize2 /> {t("detail.fullscreen")}
                 </a>
@@ -122,7 +122,7 @@ export function DemoFrame({ demo, projectName, children }) {
                         <span className="h-3 w-3 rounded-full bg-[#febc2e]" />
                         <span className="h-3 w-3 rounded-full bg-[#28c840]" />
                     </div>
-                    <div className="flex min-w-0 flex-1 items-center gap-2 rounded-full bg-white/5 px-3 py-1 text-xs text-gray-400">
+                    <div className="flex min-w-0 flex-1 items-center gap-2 rounded-[5px] bg-white/5 px-3 py-1 text-xs text-gray-400">
                         <span className="truncate">{demo.displayUrl ?? demo.src}</span>
                     </div>
                     <a
@@ -153,13 +153,13 @@ export function BackLinks({ demoHref }) {
         <div className="mt-16 flex flex-wrap items-center justify-center gap-3">
             <Link
                 href="/#Experience"
-                className="inline-flex items-center gap-2 rounded-full border border-gray-300 bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 hover:border-primary hover:text-primary transition-colors"
+                className="inline-flex items-center gap-2 rounded-[5px] border border-gray-300 bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 hover:border-primary hover:text-primary transition-colors"
             >
                 <FiArrowLeft /> {t("detail.back")}
             </Link>
             <a
                 href={demoHref}
-                className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 transition-colors"
+                className="inline-flex items-center gap-2 rounded-[5px] bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 transition-colors"
             >
                 {t("detail.backToDemo")}
             </a>

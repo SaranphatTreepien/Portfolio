@@ -2,11 +2,15 @@
 
 import { NextResponse } from 'next/server';
 import clientPromise from '@/lib/mongodb'; 
+import { requireAdmin } from '@/lib/adminAuth';
 
 const DB_NAME = 'my_portfolio';
 const COLLECTION_NAME = 'projects';
 
 export async function POST(request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   if (request.method !== 'POST') {
     return NextResponse.json({ error: 'Method Not Allowed' }, { status: 405 });
   }

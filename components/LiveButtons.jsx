@@ -5,7 +5,7 @@ import { FiArrowLeft, FiExternalLink } from "react-icons/fi";
 import { useLang } from "./LanguageProvider";
 
 const floatingButton =
-    "fixed bottom-4 z-10 flex items-center gap-2 rounded-full border border-white/15 px-3 py-3 text-sm font-semibold text-white shadow-lg transition-colors sm:px-4 sm:py-2.5";
+    "fixed bottom-4 z-10 flex items-center gap-2 rounded-[5px] border border-white/15 px-3 py-3 text-sm font-semibold text-white shadow-lg transition-colors sm:px-4 sm:py-2.5";
 
 // Bottom-corner buttons on the full-screen /live/[slug] page (the embedded site already uses its top corners).
 export default function LiveButtons({ url }) {

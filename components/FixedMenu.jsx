@@ -70,17 +70,17 @@ const FixedMenu = () => {
               <div className="hidden md:flex flex-col gap-6">
                 <div className="flex gap-8">
                   <div className="flex flex-col">
-                    <div className="text-[24px] text-accent mb-1"><FiMapPin /></div>
+                    <div className="text-[24px] text-brand-600 mb-1"><FiMapPin /></div>
                     <p className="font-semibold text-primary text-base">{t("menu.location")}</p>
                     <p className="text-sm text-gray-600">{t("menu.locationValue")}</p>
                   </div>
                   <div className="flex flex-col">
-                    <div className="text-[24px] text-accent mb-1"><FiPhoneCall /></div>
+                    <div className="text-[24px] text-brand-600 mb-1"><FiPhoneCall /></div>
                     <p className="font-semibold text-primary text-base">{t("menu.phone")}</p>
                     <p className="text-sm text-gray-600">+66614461930</p>
                   </div>
                   <div className="flex flex-col">
-                    <div className="text-[24px] text-accent mb-1"><FiMail /></div>
+                    <div className="text-[24px] text-brand-600 mb-1"><FiMail /></div>
                     <p className="font-semibold text-primary text-base">{t("menu.email")}</p>
                     <p className="text-sm text-gray-600">saranphat.tre289@gmail.com</p>
                   </div>
@@ -88,7 +88,7 @@ const FixedMenu = () => {
                 
                 <Socials
                   containerStyles="flex gap-3 mt-2"
-                  iconStyles="text-[20px] w-[36px] h-[36px] flex items-center justify-center rounded-full bg-gray-100 text-primary hover:bg-accent hover:text-white transition-all duration-300"
+                  iconStyles="text-[20px] w-[36px] h-[36px] flex items-center justify-center rounded-[5px] bg-gray-100 text-primary hover:bg-brand-600 hover:text-white transition-all duration-300"
                 />
               </div>
 

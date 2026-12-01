@@ -59,14 +59,14 @@ export function LanguageToggle({ className = "", dark = false }) {
     const { lang, setLang } = useLang();
     const base = dark ? "border-white/30 bg-white/10" : "border-gray-200 bg-white";
     return (
-        <div role="group" aria-label="Language / ภาษา" className={`inline-flex shrink-0 items-center gap-0.5 rounded-full border p-0.5 ${base} ${className}`}>
+        <div role="group" aria-label="Language / ภาษา" className={`inline-flex shrink-0 items-center gap-0.5 rounded-[7px] border p-0.5 ${base} ${className}`}>
             {LANGS.map((code) => (
                 <button
                     key={code}
                     type="button"
                     onClick={() => setLang(code)}
                     aria-pressed={lang === code}
-                    className={`rounded-full px-2.5 py-1 text-xs font-bold transition-colors ${
+                    className={`rounded-[4px] px-2.5 py-1 text-xs font-bold transition-colors ${
                         lang === code ? "bg-brand-600 text-white" : dark ? "text-white/80 hover:text-white" : "text-gray-500 hover:text-primary"
                     }`}
                 >

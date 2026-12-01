@@ -19,6 +19,7 @@ import { credlyProfileUrl, googleSkillsProfile } from "@/data/credentials";
 const LINKS = [
     { id: "Home", href: "/", label: { th: "หน้าแรก", en: "Home" } },
     { id: "Experience", href: "/experience", label: { th: "ประสบการณ์", en: "Experience" } },
+    { id: "Blog", href: "/blog", label: { th: "บล็อก", en: "Blog" } },
     { id: "Activities", href: "/#Activities", label: { th: "กิจกรรมและใบรับรอง", en: "Activities" } },
     { id: "Journey", href: "/#Journey", label: { th: "เส้นทาง", en: "Journey" } },
     { id: "cv", href: "/#cv", label: { th: "CV", en: "CV" } },
@@ -73,6 +74,7 @@ function useActiveId() {
     if (pathname.startsWith("/journey")) return "Journey";
     if (pathname.startsWith("/experience") || pathname.startsWith("/projects") || pathname.startsWith("/live")) return "Experience";
     if (pathname.startsWith("/cv")) return "cv";
+    if (pathname.startsWith("/blog")) return "Blog";
     return null;
 }
 

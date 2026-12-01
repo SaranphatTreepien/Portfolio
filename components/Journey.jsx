@@ -27,7 +27,7 @@ const LiveDot = () => (
 const Chips = ({ items }) => (
     <ul className="flex flex-wrap gap-1.5">
         {items.map((item) => (
-            <li key={typeof item === "string" ? item : item.en} className="rounded-full border border-gray-200 bg-white px-2.5 py-0.5 text-[12px] text-gray-600">
+            <li key={typeof item === "string" ? item : item.en} className="rounded-[3px] border border-gray-200 bg-white px-2.5 py-0.5 text-[12px] text-gray-600">
                 {item}
             </li>
         ))}
@@ -86,14 +86,14 @@ function ProjectRow({ project, index }) {
                         <span className="sm:hidden">{tx(project.year)} ·</span>
                         {tx(project.kind)}
                         {project.award && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[12px] font-medium text-amber-700">
+                            <span className="inline-flex items-center gap-1 rounded-[3px] bg-amber-50 px-2 py-0.5 text-[12px] font-medium text-amber-700">
                                 <FiAward className="h-3 w-3" /> {tx(project.award)}
                             </span>
                         )}
                     </span>
                 </span>
                 <span
-                    className={`flex h-8 w-8 items-center justify-center rounded-full border text-gray-400 transition-all duration-300 group-hover:border-gray-400 group-hover:text-primary ${
+                    className={`flex h-8 w-8 items-center justify-center rounded-[5px] border text-gray-400 transition-all duration-300 group-hover:border-gray-400 group-hover:text-primary ${
                         open ? "rotate-45 border-gray-400 text-primary" : "border-gray-200"
                     }`}
                 >

@@ -132,14 +132,14 @@ const Hero = () => {
                     <motion.div variants={rise} initial="initial" animate="animate" custom={9} className="mt-9 flex flex-wrap items-center gap-3">
                         <Link
                             href="/#Experience"
-                            className="group inline-flex h-11 items-center gap-2 rounded-full bg-brand-700 px-5 text-[15px] font-semibold text-white transition-colors hover:bg-brand-800"
+                            className="group inline-flex h-11 items-center gap-2 rounded-[5px] bg-brand-700 px-5 text-[15px] font-semibold text-white transition-colors hover:bg-brand-800"
                         >
                             {t("hero.viewWork")}
                             <FiArrowRight className="transition-transform duration-200 group-hover:translate-x-0.5" />
                         </Link>
                         <Link
                             href="/cv"
-                            className="inline-flex h-11 items-center gap-2 rounded-full border border-gray-900/10 bg-white/70 px-5 text-[15px] font-medium text-primary transition-colors hover:border-gray-900/25 hover:bg-white"
+                            className="inline-flex h-11 items-center gap-2 rounded-[5px] border border-gray-900/10 bg-white/70 px-5 text-[15px] font-medium text-primary transition-colors hover:border-gray-900/25 hover:bg-white"
                         >
                             <FiFileText className="text-gray-500" /> CV
                         </Link>
@@ -150,7 +150,7 @@ const Hero = () => {
                                 href={href}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex h-9 items-center gap-1.5 rounded-full px-2 text-[14px] text-gray-600 transition-colors hover:text-primary"
+                                className="inline-flex h-9 items-center gap-1.5 rounded-[5px] px-2 text-[14px] text-gray-600 transition-colors hover:text-primary"
                             >
                                 <Icon className={`h-4 w-4 ${color}`} />
                                 {label}
