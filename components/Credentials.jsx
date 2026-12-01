@@ -6,6 +6,7 @@ import { FiArrowUpRight, FiAward, FiCalendar, FiChevronLeft, FiChevronRight } fr
 import { credlyProfileUrl, googleSkillsProfile } from "@/data/credentials";
 import { useCredentials } from "@/lib/useCredentials";
 import { useDragScroll } from "@/lib/useDragScroll";
+import { useAutoScroll } from "@/lib/useAutoScroll";
 import { IconGoogle } from "./icons";
 import LumaModal from "./LumaModal";
 import Reveal from "./ui/Reveal";
@@ -116,6 +117,8 @@ export default function Credentials() {
 
     // Press and drag the row with the mouse (the row only exists once the badges have loaded)
     useDragScroll(rowRef, [!!badges]);
+    // …and it drifts slowly on its own until the visitor takes over
+    useAutoScroll(rowRef, { speed: 22, deps: [!!badges] });
 
     // A new view starts from its newest item
     useEffect(() => {
