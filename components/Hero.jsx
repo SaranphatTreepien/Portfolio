@@ -27,7 +27,7 @@ const TIMELINE = [
     },
     {
         years: { th: "2567–2568", en: "2024–2025" },
-        lead: { th: "IoT ตู้น้ำหยอดเหรียญ", en: "IoT for water vending" },
+        lead: { th: "IoT ตู้ขายน้ำแพ็ค (ฟรีแลนซ์)", en: "IoT for bottled-water vending machines (freelance)" },
         text: { th: " ดูแลระบบของตู้ที่ใช้งานจริงกว่า 70 ตู้", en: ": kept the systems of 70+ commercial machines running." },
     },
     {
@@ -65,7 +65,7 @@ const Hero = () => {
                 <div className="min-w-0 max-w-[640px] xl:col-start-1 xl:row-start-1">
                     <motion.h1
                         variants={rise}
-                        initial="initial"
+                        initial={false}
                         animate="animate"
                         className="text-[40px] font-semibold leading-[1.05] tracking-[-0.035em] text-primary sm:text-[52px]"
                     >
@@ -73,14 +73,14 @@ const Hero = () => {
                         {/* Nickname, quieter than the name */}
                         <span className="whitespace-nowrap text-gray-400"> : MAX</span>
                     </motion.h1>
-                    <motion.p variants={rise} initial="initial" animate="animate" custom={1} className="mt-3 text-[18px] text-gray-600 sm:text-[20px]">
+                    <motion.p variants={rise} initial={false} animate="animate" custom={1} className="mt-3 text-[18px] text-gray-600 sm:text-[20px]">
                         {tx({ th: "วิศวกรคอมพิวเตอร์ · กรุงเทพฯ", en: "Computer engineer · Bangkok" })}
                     </motion.p>
                 </div>
 
                 {/* --- Photo, and the kaiju and cat it fires at --- */}
                 <motion.figure
-                    initial={{ opacity: 0, y: 18 }}
+                    initial={false}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.8, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
                     className="mx-auto flex w-full max-w-[300px] flex-col items-center pt-6 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:mx-0 xl:pt-16"
@@ -91,7 +91,7 @@ const Hero = () => {
 
                 {/* --- Timeline and links --- */}
                 <div className="min-w-0 max-w-[640px] xl:col-start-1 xl:row-start-2">
-                    <motion.h2 variants={rise} initial="initial" animate="animate" custom={2} className="text-[17px] font-semibold text-primary">
+                    <motion.h2 variants={rise} initial={false} animate="animate" custom={2} className="text-[17px] font-semibold text-primary">
                         {tx({ th: "ไทม์ไลน์ฉบับย่อ", en: "A brief timeline" })}
                     </motion.h2>
                     <ol className="mt-4 flex flex-col gap-4">
@@ -99,7 +99,7 @@ const Hero = () => {
                             <motion.li
                                 key={row.lead.en}
                                 variants={rise}
-                                initial="initial"
+                                initial={false}
                                 animate="animate"
                                 custom={3 + i}
                                 className="grid grid-cols-[92px_1fr] gap-4 text-[16px] leading-[1.6] text-gray-700 sm:grid-cols-[108px_1fr]"
@@ -119,7 +119,7 @@ const Hero = () => {
                         ))}
                     </ol>
 
-                    <motion.p variants={rise} initial="initial" animate="animate" custom={8} className="mt-7 text-[16px] leading-[1.6] text-gray-700">
+                    <motion.p variants={rise} initial={false} animate="animate" custom={8} className="mt-7 text-[16px] leading-[1.6] text-gray-700">
                         <Link href="/#Activities" className="ink-link">
                             {tx({ th: "นอกจากนี้", en: "Also" })}
                         </Link>
@@ -129,7 +129,7 @@ const Hero = () => {
                         })}
                     </motion.p>
 
-                    <motion.div variants={rise} initial="initial" animate="animate" custom={9} className="mt-9 flex flex-wrap items-center gap-3">
+                    <motion.div variants={rise} initial={false} animate="animate" custom={9} className="mt-9 flex flex-wrap items-center gap-3">
                         <Link
                             href="/#Experience"
                             className="group inline-flex h-11 items-center gap-2 rounded-[5px] bg-brand-700 px-5 text-[15px] font-semibold text-white transition-colors hover:bg-brand-800"

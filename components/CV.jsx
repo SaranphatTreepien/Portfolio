@@ -631,7 +631,7 @@ ${form.phone}`;
   return (
     <div id={embedded ? "cv" : undefined} className={`relative scroll-mt-16 font-sans text-slate-800 lg:scroll-mt-0 ${embedded ? "border-t border-gray-900/[0.07]" : ""}`}>
       <div className={`relative z-10 mx-auto max-w-5xl px-4 md:px-8 ${embedded ? "pb-20 pt-20 lg:pb-24 lg:pt-24" : "pb-32 pt-10 lg:pt-14"}`}>
-        <motion.section initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
+        <motion.section initial={false} animate={{ opacity: 1, y: 0 }} className="mb-8">
           {embedded && <p className="eyebrow mb-3">{L("eyebrow")}</p>}
           {embedded ? (
             <h2 className="section-title">{L("title")}</h2>

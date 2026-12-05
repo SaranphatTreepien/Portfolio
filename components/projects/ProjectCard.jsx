@@ -11,37 +11,23 @@ import { PROJECT_CATEGORIES, projectHref } from "@/lib/projectMeta";
 // (blob:) or from another host is shown as it is
 const optimizable = (src = "") => src.startsWith("/") || /^https:\/\/(res\.cloudinary\.com|images\.credly\.com)\//.test(src);
 
-// Category pastels are made for white; in the dark theme they are mixed down into the card colour (--tint-mix)
-const soften = (color) => `color-mix(in srgb, ${color} var(--tint-mix), rgb(var(--surface)))`;
-
+// The project type as a plain word: no fill, no colour bar
 export function CategoryChip({ category, className = "" }) {
     const { tx } = useLang();
     const meta = PROJECT_CATEGORIES[category];
     if (!meta) return null;
-    return (
-        <span
-            className={`inline-flex items-center gap-1.5 rounded-[3px] px-2.5 py-1 text-[12px] font-semibold ${className}`}
-            style={{
-                color: `color-mix(in srgb, ${meta.color} var(--chip-ink), #fff)`,
-                background: `color-mix(in srgb, ${meta.soft} var(--chip-soft), color-mix(in srgb, ${meta.color} 24%, rgb(var(--surface))))`,
-            }}
-        >
-            <span className="h-2.5 w-[3px]" style={{ background: meta.color }} />
-            {tx(meta.label)}
-        </span>
-    );
+    return <span className={`text-[13px] font-semibold text-primary ${className}`}>{tx(meta.label)}</span>;
 }
 
-// Screenshot in a light browser frame, peeking up from a panel tinted with the project's category color
+// Screenshot in a light browser frame, on the same flat surface as the rest of the card
 function Preview({ project, size }) {
     const { tx } = useLang();
     const isDemo = project.kind === "demo";
-    const tint = PROJECT_CATEGORIES[project.category]?.soft ?? "#f3f4f6";
     const showAgwLogo = project.previewStyle === "agw" && size === "lg";
 
     return (
-        <div className="relative flex items-end overflow-hidden px-5 pt-5 sm:px-7 sm:pt-7" style={{ background: soften(tint) }}>
-            <div className="w-full overflow-hidden rounded-t-xl border border-b-0 border-black/[0.08] bg-white shadow-[0_-8px_30px_-12px_rgba(16,21,31,0.18)] transition-transform duration-500 ease-out group-hover:-translate-y-1">
+        <div className={`relative flex items-end overflow-hidden border-gray-200 px-5 pt-5 sm:px-7 sm:pt-7 ${size === "lg" ? "border-b lg:border-b-0 lg:border-r" : "border-b"}`}>
+            <div className="w-full overflow-hidden rounded-t-md border border-b-0 border-gray-200 bg-white">
                 <div className="flex h-8 items-center gap-2.5 border-b border-gray-100 bg-gray-50/80 px-3">
                     <span className="flex gap-1">
                         <span className="h-2 w-2 rounded-full bg-gray-300" />
@@ -62,7 +48,7 @@ function Preview({ project, size }) {
                             alt={`${project.name}: ${tx({ th: "หน้าแชตที่ปกปิดข้อมูลก่อนส่งให้ AI", en: "chat screen that masks personal data before it reaches the AI" })}`}
                             fill
                             sizes="(max-width: 1024px) 100vw, 640px"
-                            className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+                            className="object-cover"
                         />
                         <span className="absolute left-[61.8%] top-[71.2%] w-[14%] -translate-x-1/2 -translate-y-1/2">
                             <HeroLogo className="aspect-square w-full" />
@@ -76,7 +62,7 @@ function Preview({ project, size }) {
                             fill
                             sizes={size === "lg" ? "(max-width: 1024px) 100vw, 640px" : "(max-width: 768px) 100vw, 560px"}
                             unoptimized={!optimizable(project.poster)}
-                            className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                            className="object-cover object-top"
                         />
                     </div>
                 )}
@@ -99,8 +85,8 @@ export default function ProjectCard({ project, size = "md" }) {
 
     return (
         <article
-            className={`group relative overflow-hidden rounded-3xl border border-gray-200/80 bg-white transition-[border-color,box-shadow,transform] duration-300 hover:border-gray-300 hover:shadow-[0_30px_60px_-36px_rgba(16,21,31,0.45)] ${
-                lg ? "grid lg:grid-cols-[1.2fr_1fr]" : "flex h-full flex-col hover:-translate-y-1"
+            className={`group relative overflow-hidden rounded-lg border border-gray-200 bg-white transition-colors duration-200 hover:border-gray-400 ${
+                lg ? "grid lg:grid-cols-[1.2fr_1fr]" : "flex h-full flex-col"
             }`}
         >
             <Preview project={project} size={size} />

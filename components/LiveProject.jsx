@@ -47,14 +47,14 @@ export default function LiveProject() {
 
                 {others.length > 0 && (
                     <Reveal className="mt-6">
-                        <ul className="divide-y divide-gray-100 overflow-hidden rounded-3xl border border-gray-200/80 bg-white">
+                        <ul className="divide-y divide-gray-200 overflow-hidden rounded-lg border border-gray-200 bg-white">
                             {others.map((project) => (
                                 <li key={project.slug}>
                                     <Link
                                         href={projectHref(project)}
                                         className="group flex flex-col gap-2 px-6 py-5 transition-colors hover:bg-gray-50/80 sm:flex-row sm:items-center sm:gap-6"
                                     >
-                                        <CategoryChip category={project.category} className="w-fit shrink-0" />
+                                        <CategoryChip category={project.category} className="w-28 shrink-0" />
                                         <span className="min-w-0 flex-1">
                                             <span className="block font-semibold text-primary">{project.name}</span>
                                             <span className="block truncate text-[14px] text-gray-500">{tx(project.tagline)}</span>

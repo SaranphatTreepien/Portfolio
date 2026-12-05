@@ -9,15 +9,14 @@ import LiveProject from "@/components/LiveProject";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import HashScroll from "@/components/site/HashScroll";
-import LazySection from "@/components/site/LazySection";
+import CvRow from "@/components/home/CvRow";
 
-// Activities (with its graph and admin tools), Journey and the CV are the heaviest parts, so their code
-// is fetched only when LazySection mounts them
+// Activities (with its graph and admin tools) and Journey run in the browser only (ssr: false);
+// they mount with the page rather than waiting for a scroll
 const Work = dynamic(() => import("@/components/Work/Work"), { ssr: false });
 const Journey = dynamic(() => import("@/components/Journey"), { ssr: false });
-const CV = dynamic(() => import("@/components/CV"), { ssr: false });
 
-// One page, top to bottom: who I am → proof (badges) → work → activities → journey → CV → about → contact.
+// One page, top to bottom: who I am → proof (badges) → work → activities → journey → CV (a link to /cv) → about → contact.
 // Activities, Journey and the CV also keep their own pages.
 const Home = () => (
   <MotionConfig reducedMotion="user">
@@ -25,17 +24,11 @@ const Home = () => (
     <Hero />
     <Credentials />
     <LiveProject />
-    <LazySection id="Activities" minHeight={1400}>
-      <div id="Activities" className="scroll-mt-16 border-t border-gray-900/[0.07] lg:scroll-mt-0">
-        <Work />
-      </div>
-    </LazySection>
-    <LazySection id="Journey" minHeight={1600}>
-      <Journey />
-    </LazySection>
-    <LazySection id="cv" minHeight={1200}>
-      <CV embedded />
-    </LazySection>
+    <div id="Activities" className="scroll-mt-16 border-t border-gray-900/[0.07] lg:scroll-mt-0">
+      <Work />
+    </div>
+    <Journey />
+    <CvRow />
     <AboutModal />
     <Contact />
     <Footer />
