@@ -11,6 +11,7 @@ import { useLang } from "../LanguageProvider";
 import ThemeToggle from "./ThemeToggle";
 import AccentPicker from "./AccentPicker";
 import DayAvatar from "./DayAvatar";
+import AdminButton from "../admin/AdminButton";
 import { credlyProfileUrl, googleSkillsProfile } from "@/data/credentials";
 
 // A quiet notebook-style column: name, a line about me, the menu, and profile links at the foot.
@@ -186,12 +187,18 @@ export function DesktopSidebar() {
     const { tx } = useLang();
     return (
         <aside className="sticky top-0 hidden h-screen w-[308px] shrink-0 flex-col border-r border-gray-200 px-6 lg:flex">
-            <div className="flex items-center justify-between gap-2 py-5">
-                <Brand />
-                <span className="flex shrink-0 items-center gap-0.5">
-                    <AccentPicker />
-                    <ThemeToggle />
-                </span>
+            <div className="py-5">
+                <div className="flex items-center justify-between gap-2">
+                    <Brand />
+                    <span className="flex shrink-0 items-center gap-0.5">
+                        <AccentPicker />
+                        <ThemeToggle />
+                    </span>
+                </div>
+                {/* Admin lock / add button, under the name (lined up with the name, past the avatar) */}
+                <div className="mt-2 pl-[42px]">
+                    <AdminButton />
+                </div>
             </div>
             <Rule />
             <nav aria-label={tx({ th: "เมนูหลัก", en: "Main" })} className="-mx-2 flex-1 overflow-y-auto py-5">
@@ -228,6 +235,7 @@ export function MobileBar() {
             <header className="bar sticky top-0 z-40 flex h-14 items-center justify-between gap-3 border-b border-gray-200 px-4 lg:hidden">
                 <Brand />
                 <div className="flex items-center gap-1.5">
+                    <AdminButton compact />
                     <LangSwitch />
                     <AccentPicker align="right" />
                     <ThemeToggle />

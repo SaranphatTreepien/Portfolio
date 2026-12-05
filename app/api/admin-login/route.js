@@ -4,10 +4,9 @@
 // DELETE -> logs out (clears the cookie)
 
 import { NextResponse } from "next/server";
-import clientPromise from "@/lib/mongodb";
+import clientPromise, { DB_NAME } from "@/lib/mongodb";
 import { SESSION_COOKIE, checkPassword, createSessionToken, isAdminSession, sessionCookieOptions } from "@/lib/adminAuth";
 
-const DB_NAME = "my_portfolio";
 const ATTEMPTS = "admin_login_attempts";
 const MAX_FAILS = 5;
 const LOCK_MINUTES = 15;

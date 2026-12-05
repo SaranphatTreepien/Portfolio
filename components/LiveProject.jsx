@@ -4,13 +4,14 @@ import Link from "next/link";
 import { FiArrowRight } from "react-icons/fi";
 import ProjectCard, { CategoryChip } from "./projects/ProjectCard";
 import Reveal from "./ui/Reveal";
-import { liveProjects } from "@/data/liveProjects";
 import { projectHref, sortByCategory } from "@/lib/projectMeta";
+import { useExperiences } from "@/lib/useExperiences";
 import { useLang } from "./LanguageProvider";
 
 // Home page "Work" section: one big featured project, two beside each other, then a short list of the rest
 export default function LiveProject() {
     const { t, tx } = useLang();
+    const liveProjects = useExperiences();
     const featured = sortByCategory(liveProjects.filter((project) => project.featured));
     const others = sortByCategory(liveProjects.filter((project) => !project.featured));
     const [lead, ...rest] = featured;

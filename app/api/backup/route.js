@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
-import clientPromise from "@/lib/mongodb";
+import clientPromise, { DB_NAME } from "@/lib/mongodb";
 import { requireAdmin } from '@/lib/adminAuth';
 
 // 👇 แก้ไขให้ชื่อตรงกับไฟล์ projects/route.js
-const DB_NAME = 'my_portfolio';
 const COLLECTION_NAME = 'projects'; // ✅ เปลี่ยนจาก 'projects_content' เป็น 'projects'
 
 export async function GET() {

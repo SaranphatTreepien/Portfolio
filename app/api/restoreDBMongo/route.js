@@ -1,10 +1,9 @@
 // /app/api/restoreDBMongo/route.js
 
 import { NextResponse } from 'next/server';
-import clientPromise from '@/lib/mongodb'; 
+import clientPromise, { DB_NAME } from "@/lib/mongodb"; 
 import { requireAdmin } from '@/lib/adminAuth';
 
-const DB_NAME = 'my_portfolio';
 const COLLECTION_NAME = 'projects';
 
 export async function POST(request) {

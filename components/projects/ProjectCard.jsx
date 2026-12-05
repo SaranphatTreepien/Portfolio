@@ -7,6 +7,10 @@ import HeroLogo from "../AiGovernance/HeroLogo";
 import { useLang } from "../LanguageProvider";
 import { PROJECT_CATEGORIES, projectHref } from "@/lib/projectMeta";
 
+// next/image only resizes pictures from hosts in next.config.js; a picture just picked in the admin form
+// (blob:) or from another host is shown as it is
+const optimizable = (src = "") => src.startsWith("/") || /^https:\/\/(res\.cloudinary\.com|images\.credly\.com)\//.test(src);
+
 // Category pastels are made for white; in the dark theme they are mixed down into the card colour (--tint-mix)
 const soften = (color) => `color-mix(in srgb, ${color} var(--tint-mix), rgb(var(--surface)))`;
 
@@ -71,6 +75,7 @@ function Preview({ project, size }) {
                             alt={`${project.name} preview`}
                             fill
                             sizes={size === "lg" ? "(max-width: 1024px) 100vw, 640px" : "(max-width: 768px) 100vw, 560px"}
+                            unoptimized={!optimizable(project.poster)}
                             className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                         />
                     </div>

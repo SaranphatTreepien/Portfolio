@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect, useMemo, useCallback, memo } from "react";
-import { uploadImage } from "@/lib/uploadImage";
+import { useAdmin } from "@/lib/useAdmin";
+import { dataChanged, openAdmin, useDataChanged } from "@/lib/adminEvents";
 import { motion, AnimatePresence } from "framer-motion";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { createPortal } from "react-dom";
@@ -32,20 +33,6 @@ const buildTopicCounts = (projects) => {
   }
   return counts;
 };
-
-const defaultFormData = {
-  title: "", category: "2569", slug: "", img: "", createdAt: "", link: "",
-  specialTopics: [],
-  isCertificate: false, isBest: false, isCloud: false, isNetwork: false, isEvent: false,
-};
-
-const specialTopicOptions = [
-  { value: "Cloud", label: "Cloud" },
-  { value: "Network", label: "Network" },
-  { value: "DevSecOps", label: "DevSecOps" },
-  { value: "Certificate", label: "Certificate" },
-  { value: "Event", label: "Event" },
-];
 
 const WorkCard = memo(function WorkCard({
   item,
@@ -129,19 +116,16 @@ export default function Work() {
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState(null);
   const [isBackingUp, setIsBackingUp] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
   const [isRestoring, setIsRestoring] = useState(false);
   const [tabValue, setTabValue] = useState("all");
   const [visibleItems, setVisibleItems] = useState(6);
 
-  const [isAdmin, setIsAdmin] = useState(false);
+  const { isAdmin } = useAdmin();
   // The admin button is hidden from visitors; open the page with ?admin to see it
   const [showAdminLink, setShowAdminLink] = useState(false);
   useEffect(() => {
     setShowAdminLink(new URLSearchParams(window.location.search).has("admin"));
   }, []);
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-  const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [isDeleteAllModalOpen, setIsDeleteAllModalOpen] = useState(false);
   const [deleteConfirmationText, setDeleteConfirmationText] = useState("");
   // Public view: "timeline" (default) or "map" (the graph); admins always get the editable grid
@@ -149,48 +133,16 @@ export default function Work() {
   // Year the visitor is reading on the right; the graph rings it
   const [peekYear, setPeekYear] = useState(null);
 
-  const [selectedFile, setSelectedFile] = useState(null);
-  const [imagePreview, setImagePreview] = useState("");
   const [isWipingData, setIsWipingData] = useState(false);
-  const [passwordInput, setPasswordInput] = useState("");
-  const [editingProject, setEditingProject] = useState(null);
-  const [isDragging, setIsDragging] = useState(false);
-  const [formData, setFormData] = useState(defaultFormData);
-  const [isTopicDropdownOpen, setIsTopicDropdownOpen] = useState(false);
   const [toast, setToast] = useState({ show: false, message: "", type: "success" });
   const [draggedSlug, setDraggedSlug] = useState(null);
   const [dropHint, setDropHint] = useState({ slug: null, position: null });
   const [isReordering, setIsReordering] = useState(false);
 
-  // --- File handlers ---
-  const handleProcessFile = (file) => {
-    if (!file) return;
-    if (!file.type.startsWith("image/")) { showToast("กรุณาเลือกไฟล์รูปภาพเท่านั้น", "error"); return; }
-    setSelectedFile(file);
-    setImagePreview(URL.createObjectURL(file));
-  };
-
-  useEffect(() => {
-    const handlePaste = (e) => {
-      if (!isFormModalOpen) return;
-      const items = e.clipboardData?.items;
-      if (!items) return;
-      for (let i = 0; i < items.length; i++) {
-        if (items[i].type.indexOf("image") !== -1) { handleProcessFile(items[i].getAsFile()); break; }
-      }
-    };
-    window.addEventListener("paste", handlePaste);
-    return () => window.removeEventListener("paste", handlePaste);
-  }, [isFormModalOpen]);
-
-  const handleDragOver = (e) => { e.preventDefault(); setIsDragging(true); };
-  const handleDragLeave = (e) => { e.preventDefault(); setIsDragging(false); };
-  const handleDrop = (e) => {
-    e.preventDefault(); setIsDragging(false);
-    if (e.dataTransfer.files?.[0]) { handleProcessFile(e.dataTransfer.files[0]); e.dataTransfer.clearData(); }
-  };
-
   useEffect(() => { fetchProjects(); }, []);
+  // The add/edit form lives in AdminHost; it tells this list to load again after a save
+  useDataChanged("activities", () => fetchProjects());
+  const editActivity = useCallback((item) => openAdmin("activity", item), []);
   useEffect(() => { setVisibleItems(6); }, [tabValue]);
 
   const showToast = (message, type = "success") => {
@@ -391,130 +343,13 @@ export default function Work() {
     setTabValue(tabValue === value ? "all" : value);
   };
 
-  // --- Auth & CRUD handlers ---
-  const handleLogin = (e) => {
-    e.preventDefault();
-    fetch("/api/admin-login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password: passwordInput }),
-    })
-      .then(async (res) => {
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.error || "รหัสผ่านไม่ถูกต้อง");
-
-        setIsAdmin(true);
-        setIsAuthModalOpen(false);
-        setPasswordInput("");
-        showToast("เข้าสู่ระบบ Admin สำเร็จ!");
-      })
-      .catch((error) => {
-        showToast(error.message || "รหัสผ่านไม่ถูกต้อง", "error");
-      });
-  };
-
-  const handleDateChange = (e) => {
-    const newDate = e.target.value;
-    if (newDate) {
-      const yearBE = (parseInt(newDate.split("-")[0]) + 543).toString();
-      setFormData({ ...formData, createdAt: newDate, category: yearBE });
-    } else {
-      setFormData({ ...formData, createdAt: newDate });
-    }
-  };
-
-  const uploadToCloudinary = (file) => uploadImage(file);
-
-  const openAddModal = () => {
-    setEditingProject(null);
-    const today = new Date();
-    const dateString = today.toISOString().split('T')[0];
-    const currentThaiYear = (today.getFullYear() + 543).toString();
-    setFormData({ ...defaultFormData, category: currentThaiYear, createdAt: dateString });
-    setIsTopicDropdownOpen(false);
-    setSelectedFile(null);
-    setImagePreview("");
-    setIsFormModalOpen(true);
-  };
-
-  const openEditModal = (project) => {
-    const legacyTopics = [
-      project.isCloud ? "Cloud" : null,
-      project.isNetwork ? "Network" : null,
-      project.isDevSecOps ? "DevSecOps" : null,
-      project.isCertificate ? "Certificate" : null,
-      (project.isEvent || project.isCommunity) ? "Event" : null,
-    ].filter(Boolean);
-
-    const mergedTopics = Array.from(new Set([
-      ...(Array.isArray(project.specialTopics) ? project.specialTopics.map((topic) => topic === "Community" ? "Event" : topic) : []),
-      ...(project.specialTopic ? [project.specialTopic === "Community" ? "Event" : project.specialTopic] : []),
-      ...legacyTopics,
-    ]));
-
-    setEditingProject(project);
-    setFormData({
-      title: project.title, category: project.category, slug: project.slug, img: project.img,
-      createdAt: project.createdAt ? new Date(project.createdAt).toISOString().split('T')[0] : "",
-      link: project.link || "",
-      specialTopics: mergedTopics,
-      isCertificate: project.isCertificate || false,
-      isBest: project.isBest || false,
-      isCloud: project.isCloud || false,
-      isNetwork: project.isNetwork || false,
-      isEvent: project.isEvent || project.isCommunity || false,
-    });
-    setIsTopicDropdownOpen(false);
-    setImagePreview(project.img);
-    setSelectedFile(null);
-    setIsFormModalOpen(true);
-  };
-
-  const handleSaveProject = async (e) => {
-    e.preventDefault();
-    if (!formData.slug || formData.slug.trim() === "") { showToast("กรุณาระบุ Slug สำหรับ URL ด้วยครับ", "error"); return; }
-    setIsSaving(true);
-    try {
-      let finalImageUrl = formData.img;
-      if (selectedFile) finalImageUrl = await uploadToCloudinary(selectedFile);
-      const normalizedTopics = Array.from(new Set((formData.specialTopics || []).map((topic) => topic === "Community" ? "Event" : topic)));
-      const payload = {
-        ...formData,
-        img: finalImageUrl,
-        specialTopics: normalizedTopics,
-        specialTopic: normalizedTopics[0] || "",
-        isCloud: normalizedTopics.includes("Cloud"),
-        isNetwork: normalizedTopics.includes("Network"),
-        isDevSecOps: normalizedTopics.includes("DevSecOps"),
-        isCertificate: normalizedTopics.includes("Certificate"),
-        isEvent: normalizedTopics.includes("Event"),
-        isCommunity: false,
-      };
-      if (editingProject) payload.originalSlug = editingProject.slug;
-      const res = await fetch('/api/projects', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-      const data = await res.json();
-      if (res.ok) {
-        await fetchProjects();
-        setTimeout(() => {
-          setIsFormModalOpen(false); setIsSaving(false); setEditingProject(null);
-          setIsTopicDropdownOpen(false);
-          setFormData(defaultFormData); setSelectedFile(null); setImagePreview("");
-          showToast(editingProject ? "แก้ไขงานสำเร็จ!" : "เพิ่มงานใหม่สำเร็จ!", "success");
-        }, 800);
-      } else {
-        if (res.status === 409) showToast(data.error, "error");
-        else throw new Error(data.error || "Save failed");
-        setIsSaving(false);
-      }
-    } catch (error) { showToast(error.message || "เกิดข้อผิดพลาดในการบันทึก", "error"); setIsSaving(false); }
-  };
-
   const handleDeleteProject = async (slug) => {
     if (!confirm("⚠️ คุณแน่ใจหรือไม่ว่าจะลบงานนี้?")) return;
     setDeletingId(slug);
     try {
       const res = await fetch(`/api/projects?slug=${slug}`, { method: 'DELETE' });
       if (res.ok) {
+        dataChanged("credentials");
         setTimeout(() => { setProjects((prev) => prev.filter((item) => item.slug !== slug)); setDeletingId(null); showToast("ลบงานเรียบร้อยแล้ว"); }, 600);
       } else throw new Error("Delete failed");
     } catch { showToast("ลบไม่สำเร็จ กรุณาลองใหม่", "error"); setDeletingId(null); }
@@ -547,16 +382,6 @@ export default function Work() {
       showToast("Backup ข้อมูลเรียบร้อยแล้ว!");
     } catch { showToast("เกิดข้อผิดพลาดในการ Backup", "error"); }
     finally { setIsBackingUp(false); }
-  };
-
-  const toggleSpecialTopic = (topic) => {
-    setFormData((prev) => {
-      const exists = prev.specialTopics.includes(topic);
-      const nextTopics = exists
-        ? prev.specialTopics.filter((t) => t !== topic)
-        : [...prev.specialTopics, topic];
-      return { ...prev, specialTopics: nextTopics };
-    });
   };
 
   if (loading) return (
@@ -622,10 +447,10 @@ export default function Work() {
                 {isBackingUp ? <span className="animate-spin h-4 w-4 border-2 border-gray-500 border-t-transparent rounded-full"></span> : <BackupIcon />}
                 <span>Backup</span>
               </button>
-              <button onClick={openAddModal}
+              <button onClick={() => openAdmin("activity")}
                 className="bg-brand-600 text-white px-4 py-2 rounded-[5px] font-bold hover:bg-brand-700 transition-all text-sm flex items-center gap-2 shadow-sm hover:scale-105 active:scale-95"
               >
-                + เพิ่มงานใหม่
+                + เพิ่มกิจกรรม
               </button>
             </div>
           )}
@@ -690,7 +515,7 @@ export default function Work() {
                     onDragOver={handleDragOverCard}
                     onDrop={handleDropCard}
                     onDragEnd={handleDragEnd}
-                    onEdit={openEditModal}
+                    onEdit={editActivity}
                     onDelete={handleDeleteProject}
                   />
                 ))}
@@ -712,7 +537,7 @@ export default function Work() {
 
         {!isAdmin && showAdminLink && (
           <div className="mt-6 flex justify-end">
-            <button onClick={() => setIsAuthModalOpen(true)} className="text-[11px] text-gray-300 transition-colors hover:text-gray-500">
+            <button onClick={() => openAdmin("login")} className="text-[11px] text-gray-300 transition-colors hover:text-gray-500">
               {t("work.adminAccess")}
             </button>
           </div>
@@ -720,7 +545,7 @@ export default function Work() {
       </div>
 
       {/* --- Portals (Toast + Modals) — render เฉพาะเมื่อมี overlay เปิดอยู่ --- */}
-      {typeof document !== "undefined" && (toast.show || isAuthModalOpen || isDeleteAllModalOpen || isFormModalOpen) && createPortal(
+      {typeof document !== "undefined" && (toast.show || isDeleteAllModalOpen) && createPortal(
         <>
           {/* Toast - ลด animation เพื่อประหยัด GPU */}
           <AnimatePresence>
@@ -741,31 +566,6 @@ export default function Work() {
                   </div>
                 </div>
               </motion.div>
-            )}
-          </AnimatePresence>
-
-          {/* Admin Login Modal - ลด blur และ animation */}
-          <AnimatePresence>
-            {isAuthModalOpen && (
-              <div className="fixed inset-0 bg-black/70 z-[9999] flex items-center justify-center p-4">
-                <motion.div 
-                  initial={{ opacity: 0, scale: 0.98 }} 
-                  animate={{ opacity: 1, scale: 1 }} 
-                  exit={{ opacity: 0, scale: 0.98 }}
-                  transition={{ duration: 0.15 }}
-                  className="bg-white p-6 rounded-2xl shadow-2xl w-full max-w-xs overflow-hidden">
-                  <h3 className="text-xl font-bold mb-4 text-gray-800 text-center">Admin Login</h3>
-                  <form onSubmit={handleLogin}>
-                    <input type="password" autoFocus placeholder="Password"
-                      className="border border-gray-300 p-2 rounded-lg w-full mb-4 text-center text-gray-800 outline-none focus:border-[#00ff99] transition-colors"
-                      value={passwordInput} onChange={e => setPasswordInput(e.target.value)} />
-                    <div className="flex justify-between gap-2">
-                      <button type="button" onClick={() => setIsAuthModalOpen(false)} className="text-gray-500 text-sm hover:text-gray-700">Cancel</button>
-                      <button type="submit" className="bg-black text-white px-6 py-2 rounded-lg text-sm hover:bg-gray-800 transition-colors">Unlock</button>
-                    </div>
-                  </form>
-                </motion.div>
-              </div>
             )}
           </AnimatePresence>
 
@@ -805,197 +605,6 @@ export default function Work() {
             )}
           </AnimatePresence>
 
-          {/* Form Modal (Add / Edit) - ลด animation */}
-          <AnimatePresence>
-            {isFormModalOpen && (
-              <div className="fixed inset-0 bg-black/70 z-[9999] flex items-center justify-center p-4">
-                <motion.div 
-                  initial={{ opacity: 0, scale: 0.98 }} 
-                  animate={{ opacity: 1, scale: 1 }} 
-                  exit={{ opacity: 0, scale: 0.98 }}
-                  transition={{ duration: 0.15 }}
-                  className="bg-white p-8 rounded-3xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto relative"
-                >
-                  <div className="flex justify-between items-center mb-6">
-                    <h3 className="text-2xl font-bold text-gray-800 flex items-center gap-2">
-                      {editingProject ? <><PencilIcon /> แก้ไขโปรเจกต์</> : "+ เพิ่มโปรเจกต์ใหม่"}
-                    </h3>
-                    <button onClick={() => setIsFormModalOpen(false)} className="text-gray-400 hover:text-red-500 transition-colors text-2xl">&times;</button>
-                  </div>
-
-                  <form onSubmit={handleSaveProject} className="flex flex-col gap-4">
-
-                    {/* Title */}
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">ชื่อโปรเจกต์ (Title)</label>
-                      <input required className="border p-3 rounded-xl w-full bg-gray-50 outline-none border-gray-200 text-black transition-all"
-                        value={formData.title} onChange={e => setFormData({ ...formData, title: e.target.value })} />
-                    </div>
-
-                    {/* Category (readonly) + Slug + Date */}
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">ปี (Category)</label>
-                        <input required readOnly className="border p-3 rounded-xl w-full bg-gray-100 outline-none border-gray-200 text-black"
-                          value={formData.category} />
-                      </div>
-                      <div>
-                        <label className="flex justify-between items-end mb-1">
-                          <span className="text-sm font-medium text-gray-700">Slug (URL)</span>
-                          <span className="text-xs text-red-500 font-normal">*ห้ามมีช่องว่าง</span>
-                        </label>
-                        <input required placeholder="eng-only-no-space"
-                          className="border p-3 rounded-xl w-full bg-gray-50 outline-none border-gray-200 text-black transition-all"
-                          value={formData.slug}
-                          onChange={e => setFormData({ ...formData, slug: e.target.value.replace(/\s+/g, '') })} />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">วันที่ (Date)</label>
-                        <input type="date" required
-                          className="border p-3 rounded-xl w-full bg-gray-50 outline-none border-gray-200 text-black transition-all"
-                          value={formData.createdAt} onChange={handleDateChange} />
-                      </div>
-                    </div>
-
-                    {/* Special Topics */}
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">หัวข้อพิเศษ (เลือกได้หลายอย่าง)</label>
-                      <div className="relative">
-                        <button
-                          type="button"
-                          onClick={() => setIsTopicDropdownOpen((prev) => !prev)}
-                          className="w-full border p-3 rounded-xl bg-gray-50 outline-none border-gray-200 text-black transition-all text-left flex items-center justify-between"
-                        >
-                          <span className="text-sm text-gray-700 truncate pr-3">
-                            {formData.specialTopics.length > 0
-                              ? `${formData.specialTopics.length} แท็กที่เลือก`
-                              : "ไม่มี"}
-                          </span>
-                          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className={`w-4 h-4 text-gray-500 transition-transform ${isTopicDropdownOpen ? "rotate-180" : ""}`}>
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
-                          </svg>
-                        </button>
-
-                        {isTopicDropdownOpen && (
-                          <div className="absolute z-30 mt-2 w-full bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden">
-                            {specialTopicOptions.map((option) => {
-                              const selected = formData.specialTopics.includes(option.value);
-                              return (
-                                <button
-                                  key={option.value}
-                                  type="button"
-                                  onClick={() => toggleSpecialTopic(option.value)}
-                                  className={`w-full px-3 py-2.5 text-left text-sm flex items-center justify-between transition-colors ${selected ? "bg-[#7edad2]/15 text-gray-900" : "text-gray-600 hover:bg-gray-50"}`}
-                                >
-                                  <span>{option.label}</span>
-                                  {selected && (
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4 text-[#00a777]">
-                                      <path fillRule="evenodd" d="M16.704 5.29a1 1 0 010 1.42l-7.01 7a1 1 0 01-1.414 0l-3-3a1 1 0 111.414-1.42l2.293 2.29 6.303-6.29a1 1 0 011.414 0z" clipRule="evenodd" />
-                                    </svg>
-                                  )}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        )}
-                      </div>
-
-                      {formData.specialTopics.length > 0 && (
-                        <div className="flex flex-wrap gap-2 mt-2">
-                          {formData.specialTopics.map((topic) => {
-                            const topicLabel = specialTopicOptions.find((opt) => opt.value === topic)?.label || topic;
-                            return (
-                              <button
-                                key={topic}
-                                type="button"
-                                onClick={() => toggleSpecialTopic(topic)}
-                                className="text-xs px-2.5 py-1 rounded-[3px] bg-[#7edad2]/20 text-[#005b44] border border-[#7edad2]/40 hover:bg-[#7edad2]/30 transition-colors"
-                              >
-                                {topicLabel} ×
-                              </button>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Best Tag */}
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Highlight</label>
-                      <div className="grid grid-cols-1 gap-2">
-                        <button
-                          type="button"
-                          className={`flex items-center justify-center gap-2 p-3 rounded-xl border cursor-pointer transition-all select-none ${formData.isBest ? "bg-yellow-50 border-yellow-400 text-yellow-600 shadow-sm" : "bg-gray-50 border-gray-200 text-gray-500 hover:bg-gray-100"}`}
-                          onClick={() => setFormData({ ...formData, isBest: !formData.isBest })}
-                        >
-                          {formData.isBest ? (
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5 text-yellow-500 animate-pulse">
-                              <path fillRule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z" clipRule="evenodd" />
-                            </svg>
-                          ) : (
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
-                              <path strokeLinecap="round" strokeLinejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.563.045.797.777.385 1.178l-4.154 4.045a.563.563 0 00-.153.518l1.268 5.443c.129.554-.474.975-.92.68l-4.665-2.923a.563.563 0 00-.606 0L6.92 21.24c-.445.295-1.05-.126-.92-.68l1.268-5.443a.563.563 0 00-.153-.518L2.96 10.575c-.412-.401-.178-1.133.386-1.178l5.518-.442a.563.563 0 00.474-.345L11.48 3.5z" />
-                            </svg>
-                          )}
-                          <span className="font-medium text-sm">Best Project</span>
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Image Upload */}
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">รูปปก (Image)</label>
-                      <motion.div
-                        whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-                        onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop}
-                        className={`border-2 border-dashed rounded-xl p-4 text-center transition-all cursor-pointer relative group ${isDragging ? "border-[#7edad2] bg-[#7edad2]/10 scale-105" : "border-gray-300 hover:bg-gray-50"}`}
-                      >
-                        <input type="file" accept="image/*" className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20"
-                          onChange={(e) => handleProcessFile(e.target.files[0])} />
-                        {imagePreview ? (
-                          <div className="relative">
-                            <img src={imagePreview} alt="preview" className="h-40 mx-auto rounded-lg object-contain shadow-sm" />
-                            <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg text-white font-bold text-sm pointer-events-none">เปลี่ยนรูป</div>
-                          </div>
-                        ) : (
-                          <div className="text-gray-400 text-sm py-8 pointer-events-none flex flex-col items-center gap-1">
-                            <div><span className="text-[#7edad2] font-bold">คลิกเพื่อเลือกรูป</span> หรือลากไฟล์มาวาง</div>
-                            <div className="text-xs text-gray-300">
-                              หรือกด <kbd className="font-sans border border-gray-200 rounded px-1 bg-white text-gray-500">Ctrl</kbd> + <kbd className="font-sans border border-gray-200 rounded px-1 bg-white text-gray-500">V</kbd> เพื่อวางรูป
-                            </div>
-                          </div>
-                        )}
-                      </motion.div>
-                    </div>
-
-                    {/* Link */}
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
-                        แนบลิงก์ผลงาน (Link / URL) <span className="text-xs text-gray-400 font-normal">(ไม่บังคับ)</span>
-                      </label>
-                      <input type="url" placeholder="https://..."
-                        className="border p-3 rounded-xl w-full bg-gray-50 outline-none border-gray-200 text-black transition-all placeholder:text-gray-300"
-                        value={formData.link} onChange={e => setFormData({ ...formData, link: e.target.value })} />
-                    </div>
-
-                    {/* Submit */}
-                    <div className="flex justify-end gap-3 mt-6 border-t pt-4">
-                      <button type="button" onClick={() => setIsFormModalOpen(false)} className="px-6 py-2.5 text-gray-500 hover:bg-gray-100 rounded-xl font-medium transition-colors">ยกเลิก</button>
-                      <button type="submit" disabled={isSaving}
-                        className={`px-8 py-2.5 rounded-xl font-bold shadow-lg transition-all flex items-center gap-2 min-w-[140px] justify-center hover:scale-105 active:scale-95 ${isSaving ? "bg-gray-300 text-gray-500 cursor-not-allowed" : "bg-[#00ff99] text-black hover:bg-[#00cc7a]"}`}
-                      >
-                        {isSaving ? (
-                          <><span className="animate-spin h-5 w-5 border-2 border-gray-600 border-t-transparent rounded-full"></span><span>บันทึก...</span></>
-                        ) : (
-                          editingProject ? "บันทึกการแก้ไข" : "เพิ่มงานใหม่"
-                        )}
-                      </button>
-                    </div>
-                  </form>
-                </motion.div>
-              </div>
-            )}
-          </AnimatePresence>
         </>,
         document.body
       )}
