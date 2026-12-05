@@ -386,8 +386,8 @@ export default function Work() {
 
   if (loading) return (
     <div className="pt-24 flex flex-col items-center justify-center gap-3">
-      <div className="w-8 h-8 border-4 border-[#7edad2]/20 border-t-[#7edad2] rounded-full animate-spin"></div>
-      <div className="text-center animate-pulse text-[#7edad2] font-semibold tracking-wide">{t("work.loading")}</div>
+      <div className="w-8 h-8 border-4 border-brand-400/20 border-t-brand-500 rounded-full animate-spin"></div>
+      <div className="text-center animate-pulse text-brand-600 font-semibold tracking-wide">{t("work.loading")}</div>
     </div>
   );
 
@@ -477,7 +477,7 @@ export default function Work() {
           {view === "map" && !isAdmin ? (
             // Wide screens: graph stays put on the left while the years scroll by on the right
             <div className="mt-6 grid gap-10 2xl:mt-8 2xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] 2xl:gap-8">
-              <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }} className="min-w-0 2xl:sticky 2xl:top-6 2xl:self-start">
+              <motion.div initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }} className="min-w-0 2xl:sticky 2xl:top-6 2xl:self-start">
                 <ExperienceGraph
                   projects={projects}
                   focusTab={tabValue}

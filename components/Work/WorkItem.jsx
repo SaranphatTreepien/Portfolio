@@ -37,7 +37,7 @@ const WorkItem = ({ slug, category, specialTopic, specialTopics, img, title, cre
     : null;
 
   return (
-    <div className="group block h-full select-none rounded-[2rem] border border-[#7edad2]/35 p-3 bg-white transition-colors duration-300 hover:border-[#7edad2]/60">
+    <div className="group block h-full select-none rounded-[2rem] border border-brand-400/40 p-3 bg-white transition-colors duration-300 hover:border-brand-500/80">
 
       {/* --- 1. Image Card --- */}
       <Link href={`/work/${slug}`} className="block w-full overflow-hidden rounded-[1.6rem]">
@@ -124,7 +124,7 @@ const WorkItem = ({ slug, category, specialTopic, specialTopics, img, title, cre
 
           {/* ฝั่งขวา: Certificate Badge */}
           {isCertificate && (
-            <div className="flex items-center gap-1 text-teal-600 bg-teal-50 px-2 py-0.5 rounded-md text-xs font-bold border border-teal-200 shadow-sm">
+            <div className="flex items-center gap-1 text-brand-700 bg-brand-50 px-2 py-0.5 rounded-md text-xs font-bold border border-brand-200 shadow-sm">
               Certificate
             </div>
           )}

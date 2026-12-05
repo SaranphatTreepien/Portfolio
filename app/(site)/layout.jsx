@@ -13,7 +13,8 @@ export default function SiteLayout({ children }) {
             <MobileBar />
             <div className="mx-auto lg:flex lg:max-w-[1340px]">
                 <DesktopSidebar />
-                <div className="min-h-screen min-w-0 flex-1 lg:pl-4">{children}</div>
+                {/* The page itself sits on a solid panel so the sea never runs under the text; the sea shows around it */}
+                <div className="mx-3 min-h-screen min-w-0 flex-1 border-x border-gray-200 bg-[rgb(var(--page))] sm:mx-6 lg:mx-0 lg:border-l-0 lg:pl-4">{children}</div>
             </div>
             <AdminHost />
         </>

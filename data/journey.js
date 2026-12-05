@@ -69,12 +69,12 @@ export const work = [
         tech: ["LangChain", "Gemini", "Redis", "PostgreSQL", "LINE OA"],
     },
     {
-        company: { th: "ระบบตู้น้ำหยอดเหรียญ", en: "Water Vending Machine System" },
-        role: { th: "โปรเจกต์ IoT เชิงพาณิชย์", en: "IoT commercial project" },
+        company: { th: "ระบบตู้ขายน้ำแพ็ค", en: "Bottled-Water Vending Machines" },
+        role: { th: "IoT · ฟรีแลนซ์", en: "IoT · Freelance" },
         period: { th: "2567 – 2568", en: "2024 – 2025" },
         summary: {
-            th: "ติดตั้งและดูแลระบบ IoT ของตู้น้ำหยอดเหรียญกว่า 70 ตู้ เน้นความเสถียรของฮาร์ดแวร์และการเชื่อมต่อเครือข่ายในพื้นที่ที่พักอาศัย",
-            en: "Installed and maintained the IoT systems of 70+ commercial vending units, keeping hardware reliable and connected in residential areas.",
+            th: "ติดตั้งและดูแลระบบ IoT ของตู้ขายน้ำแพ็คกว่า 70 ตู้ เน้นความเสถียรของฮาร์ดแวร์และการเชื่อมต่อเครือข่ายในพื้นที่ที่พักอาศัย",
+            en: "Installed and maintained the IoT systems of 70+ bottled-water vending machines, keeping hardware reliable and connected in residential areas.",
         },
         points: [
             {
