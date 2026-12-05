@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
-import clientPromise from '@/lib/mongodb';
+import clientPromise, { DB_NAME } from "@/lib/mongodb";
 import { requireAdmin } from '@/lib/adminAuth';
+import { cleanActivityBadge, cleanActivityCertificate } from '@/lib/credentialsStore';
 
-const DB_NAME = 'my_portfolio';
 const COLLECTION_NAME = 'projects';
 
 // ✅ GET: เรียงตาม createdAt (จากใหม่ไปเก่า)
@@ -92,6 +92,21 @@ export async function POST(request) {
       updateData.order = currentMaxOrder + 1;
     }
 
+    // Badge / certificate details from the activity form: cleaned here, removed when the box is unticked
+    const unset = {};
+    if (Object.prototype.hasOwnProperty.call(body, 'badge')) {
+      const badge = cleanActivityBadge(body.badge);
+      delete updateData.badge;
+      if (badge) updateData.badge = badge;
+      else unset.badge = "";
+    }
+    if (Object.prototype.hasOwnProperty.call(body, 'certificate')) {
+      const certificate = cleanActivityCertificate(body.certificate);
+      delete updateData.certificate;
+      if (certificate) updateData.certificate = certificate;
+      else unset.certificate = "";
+    }
+
     // 🔥 4. บันทึกลง Database
     const filter = { slug: originalSlug || newSlug };
 
@@ -99,7 +114,7 @@ export async function POST(request) {
     // ค่าอื่นๆ ที่อยู่ใน DB อยู่แล้ว (เช่น isBest ที่ไม่ได้ส่งมาในรอบนี้) จะไม่หายไป
     await db.collection(COLLECTION_NAME).updateOne(
       filter,
-      { $set: updateData },
+      Object.keys(unset).length ? { $set: updateData, $unset: unset } : { $set: updateData },
       { upsert: true }
     );
 

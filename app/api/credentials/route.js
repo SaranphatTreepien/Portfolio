@@ -1,33 +1,75 @@
 import { NextResponse } from "next/server";
-import clientPromise from "@/lib/mongodb";
-import { credlyUsername, manualBadges, otherBadges } from "@/data/credentials";
+import clientPromise, { DB_NAME } from "@/lib/mongodb";
+import { credlyUsername } from "@/data/credentials";
+import { listCustomBadges } from "@/lib/credentialsStore";
 
 const ONE_DAY = 60 * 60 * 24;
 
 const normalize = (text = "") => text.toLowerCase().replace(/[^a-z0-9ก-๙]/g, "");
 
-const fetchCertificateProjects = async () => {
+const dateOf = (value) => (value ? new Date(value).toISOString().slice(0, 10) : "");
+
+// Activities can carry a badge, a certificate or both (ticked in the activity form)
+const fetchActivityCredentials = async () => {
     try {
         const client = await clientPromise;
         const projects = await client
-            .db("my_portfolio")
+            .db(DB_NAME)
             .collection("projects")
             .find(
-                { $or: [{ isCertificate: true }, { specialTopics: "Certificate" }, { specialTopic: "Certificate" }] },
-                { projection: { title: 1, slug: 1, img: 1, createdAt: 1 } }
+                {
+                    $or: [
+                        { isCertificate: true },
+                        { specialTopics: "Certificate" },
+                        { specialTopic: "Certificate" },
+                        { "badge.image": { $type: "string", $ne: "" } },
+                    ],
+                },
+                { projection: { title: 1, slug: 1, img: 1, createdAt: 1, badge: 1, certificate: 1, isCertificate: 1, specialTopics: 1, specialTopic: 1 } }
             )
             .toArray();
-        return projects.map((project) => ({
-            id: `cert-${project.slug}`,
-            name: project.title?.trim() || project.slug,
-            issuer: "Certificate",
-            issuedAt: project.createdAt ? new Date(project.createdAt).toISOString().slice(0, 10) : "",
-            image: project.img,
-            url: `/work/${project.slug}`,
-            type: "certificate",
-        }));
+
+        const badges = [];
+        const certificates = [];
+        for (const project of projects) {
+            const name = project.title?.trim() || project.slug;
+            const url = `/work/${project.slug}`;
+            const issuedAt = dateOf(project.createdAt);
+            if (project.badge?.image) {
+                badges.push({
+                    id: `act-badge-${project.slug}`,
+                    name: project.badge.name || name,
+                    issuer: project.badge.issuer || "Badge",
+                    issuedAt,
+                    image: project.badge.image,
+                    url,
+                    type: "badge",
+                    source: "activity",
+                    slug: project.slug,
+                });
+            }
+            const isCertificate =
+                project.isCertificate === true ||
+                project.specialTopic === "Certificate" ||
+                (Array.isArray(project.specialTopics) && project.specialTopics.includes("Certificate"));
+            if (isCertificate) {
+                certificates.push({
+                    id: `cert-${project.slug}`,
+                    name,
+                    issuer: project.certificate?.issuer || "Certificate",
+                    issuedAt,
+                    image: project.certificate?.image || project.img,
+                    url,
+                    verifyUrl: project.certificate?.verifyUrl || "",
+                    type: "certificate",
+                    source: "activity",
+                    slug: project.slug,
+                });
+            }
+        }
+        return { badges, certificates };
     } catch {
-        return [];
+        return { badges: [], certificates: [] };
     }
 };
 
@@ -37,6 +79,7 @@ const shortIssuer = (name = "") => {
     return name;
 };
 
+// Credly's own list stays cached for a day, so the strip does not call Credly on every visit
 const fetchCredlyBadges = async () => {
     try {
         const res = await fetch(`https://www.credly.com/users/${credlyUsername}/badges.json`, {
@@ -55,29 +98,33 @@ const fetchCredlyBadges = async () => {
                 image: badge.badge_template?.image_url,
                 url: `https://www.credly.com/badges/${badge.id}/public_url`,
                 type: "credly",
+                source: "credly",
             }));
     } catch {
         return [];
     }
 };
 
+const fetchCustomBadges = async () => {
+    try {
+        return await listCustomBadges();
+    } catch {
+        return [];
+    }
+};
+
 export async function GET() {
-    const [credlyBadges, certificates] = await Promise.all([fetchCredlyBadges(), fetchCertificateProjects()]);
+    const [credlyBadges, customBadges, activity] = await Promise.all([fetchCredlyBadges(), fetchCustomBadges(), fetchActivityCredentials()]);
 
-    // A certificate already shown as a badge (Credly, e.g. AWS Academy, or otherBadges) is shown once, as the badge.
-    const credlyNames = [...credlyBadges, ...otherBadges].map((badge) => normalize(badge.name));
-    const uniqueCertificates = certificates.filter((cert) => !credlyNames.some((name) => name.includes(normalize(cert.name))));
+    // An activity certificate already shown as a separate badge (Credly or one added on its own) is shown once,
+    // as the badge. An activity's own badge does not hide its own certificate: both were ticked on purpose.
+    const badgeNames = [...credlyBadges, ...customBadges].map((badge) => normalize(badge.name)).filter(Boolean);
+    const certificates = activity.certificates.filter((cert) => !badgeNames.some((name) => name.includes(normalize(cert.name))));
 
-    const badges = [
-        ...credlyBadges,
-        ...manualBadges.map((badge, i) => ({ id: `manual-${i}`, ...badge })),
-        ...otherBadges.map((badge, i) => ({ id: `other-${i}`, ...badge })),
-        ...uniqueCertificates,
-    ].sort((a, b) =>
+    const badges = [...credlyBadges, ...customBadges, ...activity.badges, ...certificates].sort((a, b) =>
         String(b.issuedAt).localeCompare(String(a.issuedAt))
     );
 
-    return NextResponse.json(badges, {
-        headers: { "Cache-Control": `public, max-age=0, s-maxage=${ONE_DAY}, stale-while-revalidate=${ONE_DAY}` },
-    });
+    // Not cached by the CDN: a badge added on the site shows up on the next visit
+    return NextResponse.json(badges, { headers: { "Cache-Control": "no-store" } });
 }

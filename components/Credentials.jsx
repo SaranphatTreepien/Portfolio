@@ -2,9 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { FiArrowUpRight, FiAward, FiCalendar, FiChevronLeft, FiChevronRight } from "react-icons/fi";
+import { FiArrowUpRight, FiAward, FiCalendar, FiChevronLeft, FiChevronRight, FiEdit2, FiPlus } from "react-icons/fi";
 import { credlyProfileUrl, googleSkillsProfile } from "@/data/credentials";
 import { useCredentials } from "@/lib/useCredentials";
+import { useAdmin } from "@/lib/useAdmin";
+import { openAdmin, useDataChanged } from "@/lib/adminEvents";
 import { useDragScroll } from "@/lib/useDragScroll";
 import { useAutoScroll } from "@/lib/useAutoScroll";
 import { IconGoogle } from "./icons";
@@ -31,36 +33,62 @@ const formatDate = (date, lang) =>
 // The badge lifts a little when its tile is hovered
 const LIFT = "transition-transform duration-500 ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.04]";
 
-// Google Skills completion badges have no public image, so they get a drawn token the same size as a badge
-const CompletionToken = () => (
+// Badges with no picture (Google Skills completions…) get a drawn token the same size as a badge
+const CompletionToken = ({ issuer }) => (
     <span className={`relative flex h-[176px] w-[176px] items-center justify-center rounded-full border border-gray-200 bg-white shadow-[0_14px_30px_-16px_rgba(0,0,0,0.45)] ${LIFT}`}>
-        <IconGoogle className="h-16 w-16" />
+        {issuer === "Google Cloud" ? <IconGoogle className="h-16 w-16" /> : <FiAward className="h-16 w-16" style={{ color: issuerColor(issuer) }} />}
         <span className="absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-[#34A853] text-[16px] font-bold text-white ring-4 ring-white">✓</span>
     </span>
 );
 
+// next/image only resizes pictures from hosts listed in next.config.js; others are shown as they are
+const optimizable = (src = "") => src.startsWith("/") || /^https:\/\/(res\.cloudinary\.com|images\.credly\.com)\//.test(src);
+
+// Admin: badges added on the site open their own form, activity badges and certificates open the activity
+async function editBadge(badge) {
+    if (badge.source === "custom") return openAdmin("badge", badge);
+    if (badge.source === "activity" && badge.slug) {
+        const res = await fetch(`/api/projects?slug=${encodeURIComponent(badge.slug)}`, { cache: "no-store" });
+        const project = await res.json().catch(() => null);
+        if (project?.slug) openAdmin("activity", project);
+    }
+}
+
 // No card around it: the badge itself is the tile, large, with its name and issuer centred underneath
-const BadgeTile = ({ badge }) => {
+const BadgeTile = ({ badge, isAdmin }) => {
     const { lang } = useLang();
+    const editable = isAdmin && (badge.source === "custom" || badge.source === "activity");
     const isCertificate = badge.type === "certificate";
     const external = /^https?:/.test(badge.url ?? "") ? { target: "_blank", rel: "noopener noreferrer" } : {};
 
     return (
-        <a href={badge.url} {...external} className="group flex w-[264px] shrink-0 flex-col items-center rounded-2xl px-2 pb-2 pt-3 text-center outline-none focus-visible:ring-2 focus-visible:ring-brand-400">
+        <div className="relative shrink-0">
+        {editable && (
+            <button
+                type="button"
+                onClick={() => editBadge(badge)}
+                aria-label={`แก้ไข ${badge.name}`}
+                title="แก้ไข"
+                className="absolute right-3 top-2 z-10 flex h-9 w-9 items-center justify-center rounded-md border border-gray-200 bg-white text-gray-600 shadow-sm transition-colors hover:border-brand-500 hover:text-brand-700"
+            >
+                <FiEdit2 className="h-4 w-4" />
+            </button>
+        )}
+        <a href={badge.url || undefined} {...external} className="group flex w-[264px] shrink-0 flex-col items-center rounded-2xl px-2 pb-2 pt-3 text-center outline-none focus-visible:ring-2 focus-visible:ring-brand-400">
             <span className="flex h-[200px] w-full items-center justify-center">
                 {badge.image ? (
                     isCertificate ? (
                         <span className={`relative block h-[168px] w-[244px] overflow-hidden rounded-xl shadow-[0_16px_32px_-18px_rgba(0,0,0,0.55)] ring-1 ring-black/5 ${LIFT}`}>
-                            <Image src={badge.image} alt="" fill sizes="244px" className="object-cover" />
+                            <Image src={badge.image} alt="" fill sizes="244px" unoptimized={!optimizable(badge.image)} className="object-cover" />
                         </span>
                     ) : (
                         // Square badges with a white background get rounded corners; shaped ones keep their outline
                         <span className={`relative block h-[188px] w-[188px] overflow-hidden rounded-[30px] drop-shadow-[0_12px_16px_rgba(0,0,0,0.3)] ${LIFT}`}>
-                            <Image src={badge.image} alt="" fill sizes="188px" className="object-contain" />
+                            <Image src={badge.image} alt="" fill sizes="188px" unoptimized={!optimizable(badge.image)} className="object-contain" />
                         </span>
                     )
                 ) : (
-                    <CompletionToken />
+                    <CompletionToken issuer={badge.issuer} />
                 )}
             </span>
             <span className="mt-5 line-clamp-2 min-h-[2.7em] text-[16px] font-semibold leading-[1.35] text-primary">{badge.name}</span>
@@ -73,8 +101,23 @@ const BadgeTile = ({ badge }) => {
                 <span className="shrink-0 tabular-nums">{formatDate(badge.issuedAt, lang)}</span>
             </span>
         </a>
+        </div>
     );
 };
+
+// League and points can be changed from the site; the file's values show until the server answers
+function useSkillsProfile() {
+    const [profile, setProfile] = useState(googleSkillsProfile);
+    const load = useCallback(() => {
+        fetch("/api/credentials/profile", { cache: "no-store" })
+            .then((res) => (res.ok ? res.json() : null))
+            .then((data) => data && setProfile(data))
+            .catch(() => {});
+    }, []);
+    useEffect(load, [load]);
+    useDataChanged("skills", load);
+    return profile;
+}
 
 const SkeletonTile = () => (
     <div className="flex w-[264px] shrink-0 flex-col items-center gap-4 pt-3">
@@ -92,6 +135,8 @@ const isCertificateItem = (badge) => badge.type === "certificate";
 export default function Credentials() {
     const { t } = useLang();
     const badges = useCredentials();
+    const { isAdmin } = useAdmin();
+    const skills = useSkillsProfile();
     const [lumaOpen, setLumaOpen] = useState(false);
     const [kind, setKind] = useState("all");
     const rowRef = useRef(null);
@@ -175,9 +220,14 @@ export default function Credentials() {
                         className="inline-flex items-center gap-2 text-[14px] font-medium text-gray-700 transition-colors hover:text-primary"
                     >
                         <IconGoogle className="h-4 w-4" />
-                        {googleSkillsProfile.league} ·{" "}
-                        <span className="font-semibold text-amber-600 dark:text-amber-400">{googleSkillsProfile.points.toLocaleString("en-US")} pts</span>
+                        {skills.league} ·{" "}
+                        <span className="font-semibold text-amber-600 dark:text-amber-400">{Number(skills.points || 0).toLocaleString("en-US")} pts</span>
                     </a>
+                    {isAdmin && (
+                        <button type="button" onClick={() => openAdmin("skills")} aria-label="แก้แต้ม Google Skills" title="แก้แต้ม Google Skills" className="-ml-3 flex h-8 w-8 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700">
+                            <FiEdit2 className="h-3.5 w-3.5" />
+                        </button>
+                    )}
                     <span aria-hidden="true" className="hidden h-5 w-px bg-gray-200 sm:block" />
                     <button
                         type="button"
@@ -220,6 +270,11 @@ export default function Credentials() {
                     })}
                 </div>
                 <span aria-hidden="true" className="h-px flex-1 bg-gray-200" />
+                {isAdmin && (
+                    <button type="button" onClick={() => openAdmin("chooser")} className="inline-flex h-11 items-center gap-1.5 rounded-[5px] bg-brand-600 px-4 text-[14px] font-semibold text-white transition-colors hover:bg-brand-700">
+                        <FiPlus className="h-4 w-4" /> เพิ่ม
+                    </button>
+                )}
                 <div className="flex items-center gap-2">
                     <button type="button" onClick={() => scrollRow(-1)} disabled={!overflows} aria-label={t("cred.prev")} title={t("cred.prev")} className={arrowClass}>
                         <FiChevronLeft className="text-base" />
@@ -235,7 +290,7 @@ export default function Credentials() {
                 {badges ? (
                     <div ref={rowRef} className="badge-row flex gap-6 overflow-x-auto py-2">
                         {shown.map((badge) => (
-                            <BadgeTile key={badge.id} badge={badge} />
+                            <BadgeTile key={badge.id} badge={badge} isAdmin={isAdmin} />
                         ))}
                     </div>
                 ) : (

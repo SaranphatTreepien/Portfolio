@@ -5,9 +5,11 @@ import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FiArrowLeft, FiArrowRight, FiEdit2, FiPlus, FiStar, FiTrash2 } from "react-icons/fi";
+import { FiArrowLeft, FiArrowRight, FiAward, FiEdit2, FiPlus, FiStar, FiTrash2 } from "react-icons/fi";
 import Markdown from "./Markdown";
 import { uploadImage } from "@/lib/uploadImage";
+import { adminLogin, useAdmin } from "@/lib/useAdmin";
+import { openAdmin, useDataChanged } from "@/lib/adminEvents";
 import { useLang } from "../LanguageProvider";
 import { TOPIC_STYLE, isYearCategory, topicsOf } from "./topics";
 import { CoverFrame, ExternalLink, NeighborNav, PhotoGrid, PhotoViewer, hasText, imagesOf } from "./ExperienceView";
@@ -52,7 +54,7 @@ export default function ExperienceEditor({ slug }) {
     const [isLoading, setIsLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
 
-    const [isAdmin, setIsAdmin] = useState(false);
+    const { isAdmin } = useAdmin();
     const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
     const [passwordInput, setPasswordInput] = useState("");
     const [editMode, setEditMode] = useState(null);
@@ -167,6 +169,9 @@ export default function ExperienceEditor({ slug }) {
             throw error;
         }
     };
+    // The activity form (AdminHost) saves badge / certificate details; load this page again afterwards
+    useDataChanged("activities", () => fetchProjectData());
+
     const fetchProjectData = async () => {
         try {
             setIsLoading(true);
@@ -513,21 +518,12 @@ export default function ExperienceEditor({ slug }) {
     const handleLogin = async (e) => {
         e.preventDefault();
         try {
-            const res = await fetch("/api/admin-login", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ password: passwordInput }),
-            });
-            if (res.ok) {
-                setIsAdmin(true);
-                setIsAuthModalOpen(false);
-                setPasswordInput("");
-                showToast("เข้าสู่ระบบ Admin สำเร็จ");
-            } else {
-                showToast("รหัสผ่านไม่ถูกต้อง", "error");
-            }
+            await adminLogin(passwordInput);
+            setIsAuthModalOpen(false);
+            setPasswordInput("");
+            showToast("เข้าสู่ระบบ Admin สำเร็จ");
         } catch (error) {
-            showToast("เกิดข้อผิดพลาด กรุณาลองใหม่", "error");
+            showToast(error.message || "รหัสผ่านไม่ถูกต้อง", "error");
         }
     };
 
@@ -745,6 +741,11 @@ export default function ExperienceEditor({ slug }) {
                                     <ExternalLink href={project.link}>{tx({ th: "โพสต์ต้นทาง", en: "Original post" })}</ExternalLink>
                                 </DetailRow>
                             )}
+                            {project.certificate?.verifyUrl && (
+                                <DetailRow label={tx({ th: "ใบรับรอง", en: "Certificate" })}>
+                                    <ExternalLink href={project.certificate.verifyUrl}>{tx({ th: "ตรวจสอบใบรับรอง", en: "Verify" })}</ExternalLink>
+                                </DetailRow>
+                            )}
                             {project.galleryLink && (
                                 <DetailRow label={tx({ th: "ลิงก์", en: "Link" })}>
                                     <ExternalLink href={project.galleryLink}>{tx({ th: "ลิงก์ที่เกี่ยวข้อง", en: "Related link" })}</ExternalLink>
@@ -756,6 +757,9 @@ export default function ExperienceEditor({ slug }) {
                             <div className="mt-6 flex flex-wrap gap-2">
                                 <button type="button" onClick={openEditProject} className={adminBtn}>
                                     <FiEdit2 className="h-3.5 w-3.5" /> {tx({ th: "แก้ไขหัวเรื่อง/ปก", en: "Edit title & cover" })}
+                                </button>
+                                <button type="button" onClick={() => openAdmin("activity", project)} className={adminBtn}>
+                                    <FiAward className="h-3.5 w-3.5" /> {tx({ th: "Badge / ใบเซอร์ / หัวข้อ", en: "Badge / certificate / topics" })}
                                 </button>
                                 <button type="button" onClick={handleDeleteProject} className={`${adminBtn} hover:border-red-300 hover:text-red-600`}>
                                     <FiTrash2 className="h-3.5 w-3.5" /> {tx({ th: "ลบหน้านี้", en: "Delete page" })}
