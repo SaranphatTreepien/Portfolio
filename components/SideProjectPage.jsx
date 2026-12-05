@@ -6,10 +6,12 @@ import { ProjectTopBar, ProjectIntro, SectionHeading } from "@/components/Projec
 import { useLang } from "@/components/LanguageProvider";
 import { liveProjects } from "@/data/liveProjects";
 import { sideProjectPages } from "@/data/sideProjects";
+import ExperienceBlocks, { blockNav } from "@/components/ExperienceBlocks";
 
 // Detail page for a personal tool: recorded demo clips, what runs each part, and what I built.
 // Same layout as the other /projects/* pages; content comes from data/sideProjects.js,
 // or (for an Experience added from the site) from the `project` and `page` props. Empty sections are left out.
+// An Experience made with the block editor has page.blocks, drawn by ExperienceBlocks in place of the fixed sections.
 
 const filled = (v) => !!(v && (typeof v === "string" ? v : v.th || v.en));
 
@@ -49,11 +51,12 @@ export default function SideProjectPage({ slug, project: givenProject, page: giv
     const project = givenProject ?? liveProjects.find((item) => item.slug === slug);
     const page = givenPage ?? sideProjectPages[slug];
     const fromSite = !!givenPage;
+    const blocks = fromSite && page.blocks?.length ? page.blocks : null;
 
-    const clips = [...(page.clips ?? []), ...(page.stills ?? [])];
-    const flow = page.flow ?? [];
-    const built = page.built ?? [];
-    const nav = sectionNav.filter(({ href }) => (href === "#demo" ? clips.length : href === "#how" ? flow.length : built.length) > 0);
+    const clips = blocks ? [] : [...(page.clips ?? []), ...(page.stills ?? [])];
+    const flow = blocks ? [] : (page.flow ?? []);
+    const built = blocks ? [] : (page.built ?? []);
+    const nav = blocks ? blockNav(blocks) : sectionNav.filter(({ href }) => (href === "#demo" ? clips.length : href === "#how" ? flow.length : built.length) > 0);
     const links = [
         project.repoUrl && { href: project.repoUrl, label: "GitHub", icon: FiGithub },
         project.demoUrl && { href: project.demoUrl, label: tx({ th: "เปิดเดโม", en: "Open demo" }), icon: FiArrowUpRight },
@@ -63,7 +66,7 @@ export default function SideProjectPage({ slug, project: givenProject, page: giv
     return (
         <main className="min-h-screen pb-24">
             <ProjectTopBar nav={nav} />
-            <ProjectIntro project={project} note={filled(page.note) ? page.note : null} />
+            <ProjectIntro project={project} note={!blocks && filled(page.note) ? page.note : null} />
 
             {links.length > 0 && (
                 <div className="container mx-auto mt-6 flex flex-wrap gap-2">
@@ -93,6 +96,8 @@ export default function SideProjectPage({ slug, project: givenProject, page: giv
                     </ul>
                 </section>
             )}
+
+            {blocks && <ExperienceBlocks blocks={blocks} />}
 
             {clips.length > 0 && (
             <section id="demo" className="container mx-auto scroll-mt-20 pt-16">
