@@ -7,7 +7,8 @@ import Reveal from "./ui/Reveal";
 import { useLang } from "./LanguageProvider";
 import { education, projects, skills, training, work } from "@/data/journey";
 
-// Résumé layout: everything readable at once, no tabs. Work and projects on the left, a sticky sidebar on the right.
+// Résumé layout: everything readable at once, no tabs. Work, education and projects on the left, a sticky sidebar on the right.
+// The home page leaves work out (withWork = false): it is in the timeline at the top (components/Hero).
 
 const GroupTitle = ({ children, count }) => (
     <h3 className="mb-6 flex items-center gap-3 text-[13px] font-semibold uppercase tracking-[0.14em] text-gray-400">
@@ -125,27 +126,29 @@ function ProjectRow({ project, index }) {
     );
 }
 
+function Education() {
+    const { tx } = useLang();
+    return (
+        <ol className="relative space-y-7 border-l border-gray-200 pl-6">
+            {education.map((item) => (
+                <li key={item.school.en} className="relative">
+                    <span
+                        aria-hidden="true"
+                        className={`absolute -left-[30px] top-2 h-[11px] w-[11px] rounded-full border-2 bg-white ${item.current ? "border-brand-500" : "border-gray-300"}`}
+                    />
+                    <p className="text-[18px] font-semibold text-primary">{tx(item.school)}</p>
+                    <p className="mt-0.5 text-[15px] text-gray-600">{tx(item.degree)}</p>
+                    <p className="mt-1 text-[13px] tabular-nums text-gray-400">{tx(item.period)}</p>
+                </li>
+            ))}
+        </ol>
+    );
+}
+
 function Sidebar() {
     const { t, tx } = useLang();
     return (
         <aside className="flex flex-col gap-10 lg:sticky lg:top-28 lg:self-start">
-            <section>
-                <GroupTitle>{t("journey.education")}</GroupTitle>
-                <ol className="relative space-y-6 border-l border-gray-200 pl-5">
-                    {education.map((item) => (
-                        <li key={item.school.en} className="relative">
-                            <span
-                                aria-hidden="true"
-                                className={`absolute -left-[25px] top-1.5 h-[9px] w-[9px] rounded-full border-2 bg-white ${item.current ? "border-brand-500" : "border-gray-300"}`}
-                            />
-                            <p className="font-semibold text-primary">{tx(item.school)}</p>
-                            <p className="mt-0.5 text-[14px] text-gray-600">{tx(item.degree)}</p>
-                            <p className="mt-1 text-[13px] tabular-nums text-gray-400">{tx(item.period)}</p>
-                        </li>
-                    ))}
-                </ol>
-            </section>
-
             <section>
                 <GroupTitle>{t("journey.skill")}</GroupTitle>
                 <dl className="space-y-4">
@@ -175,26 +178,34 @@ function Sidebar() {
     );
 }
 
-export default function Journey() {
+export default function Journey({ withWork = false }) {
     const { t } = useLang();
+    const text = withWork ? "journey" : "education";
     return (
-        <section id="Journey" className="scroll-mt-16 lg:scroll-mt-0 border-t border-gray-900/[0.07] py-20 lg:py-24">
+        <section id={withWork ? "Journey" : "Education"} className="scroll-mt-16 lg:scroll-mt-0 border-t border-gray-900/[0.07] py-20 lg:py-24">
             <div className="container mx-auto">
                 <Reveal className="mb-14 max-w-2xl">
-                    <p className="eyebrow">{t("journey.eyebrow")}</p>
-                    <h2 className="section-title mt-3">{t("journey.title")}</h2>
-                    <p className="mt-3 text-[16px] text-gray-500">{t("journey.subtitle")}</p>
+                    <p className="eyebrow">{t(`${text}.eyebrow`)}</p>
+                    <h2 className="section-title mt-3">{t(`${text}.title`)}</h2>
+                    <p className="mt-3 text-[16px] text-gray-500">{t(`${text}.subtitle`)}</p>
                 </Reveal>
 
                 <div className="grid gap-16 lg:grid-cols-[1fr_340px] lg:gap-20">
                     <div className="flex min-w-0 flex-col gap-16">
+                        {withWork && (
+                            <Reveal>
+                                <GroupTitle count={work.length}>{t("journey.freelance")}</GroupTitle>
+                                <div className="flex flex-col gap-12">
+                                    {work.map((entry) => (
+                                        <WorkEntry key={entry.company.en ?? entry.company} entry={entry} />
+                                    ))}
+                                </div>
+                            </Reveal>
+                        )}
+
                         <Reveal>
-                            <GroupTitle count={work.length}>{t("journey.freelance")}</GroupTitle>
-                            <div className="flex flex-col gap-12">
-                                {work.map((entry) => (
-                                    <WorkEntry key={entry.company.en ?? entry.company} entry={entry} />
-                                ))}
-                            </div>
+                            <GroupTitle>{t("journey.education")}</GroupTitle>
+                            <Education />
                         </Reveal>
 
                         <Reveal>

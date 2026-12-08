@@ -275,7 +275,8 @@ export default function Credentials() {
                         <FiPlus className="h-4 w-4" /> เพิ่ม
                     </button>
                 )}
-                <div className="flex items-center gap-2">
+                {/* Phones swipe the row instead: the arrows next to the filter made the page wider than the screen */}
+                <div className="hidden items-center gap-2 sm:flex">
                     <button type="button" onClick={() => scrollRow(-1)} disabled={!overflows} aria-label={t("cred.prev")} title={t("cred.prev")} className={arrowClass}>
                         <FiChevronLeft className="text-base" />
                     </button>

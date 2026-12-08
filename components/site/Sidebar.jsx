@@ -22,14 +22,15 @@ const LINKS = [
     { id: "Experience", href: "/experience", label: { th: "ประสบการณ์", en: "Experience" } },
     { id: "Blog", href: "/blog", label: { th: "บล็อก", en: "Blog" } },
     { id: "Activities", href: "/#Activities", label: { th: "กิจกรรมและใบรับรอง", en: "Activities" } },
-    { id: "Journey", href: "/#Journey", label: { th: "เส้นทาง", en: "Journey" } },
+    { id: "Education", href: "/#Education", label: { th: "การศึกษาและทักษะ", en: "Education & skills" } },
     { id: "cv", href: "/#cv", label: { th: "CV", en: "CV" } },
     { id: "Contact", href: "/#Contact", label: { th: "ติดต่อ", en: "Contact" } },
 ];
-const HOME_SECTIONS = ["Home", "Experience", "Activities", "Journey", "cv", "Contact"];
+const HOME_SECTIONS = ["Home", "Experience", "Activities", "Education", "cv", "Contact"];
 
-// Each in its own brand colour (GitHub's mark is black or white, so it follows the text colour)
-const SOCIALS = [
+// Each in its own brand colour (GitHub's mark is black or white, so it follows the text colour).
+// The home page's contact badges (components/Hero) use these too.
+export const SOCIALS = [
     { label: "Email", href: "mailto:saranphat.tre289@gmail.com", Icon: FiMail, color: "text-[#ea4335]" },
     { label: "GitHub", href: "https://github.com/SaranphatTreepien", Icon: IconGitHub, color: "text-primary" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/saranphat-treepien-4284402b2", Icon: IconLinkedIn, color: "text-[#0a66c2] dark:text-[#3b8fe0]" },
@@ -72,7 +73,7 @@ function useActiveId() {
     const section = useHomeSection(onHome);
     if (onHome) return section;
     if (pathname.startsWith("/work") || pathname.startsWith("/activities")) return "Activities";
-    if (pathname.startsWith("/journey")) return "Journey";
+    if (pathname.startsWith("/journey")) return "Education";
     if (pathname.startsWith("/experience") || pathname.startsWith("/projects") || pathname.startsWith("/live")) return "Experience";
     if (pathname.startsWith("/cv")) return "cv";
     if (pathname.startsWith("/blog")) return "Blog";
