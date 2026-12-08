@@ -5,19 +5,20 @@ import { MotionConfig } from "framer-motion";
 import Hero from "@/components/Hero";
 import Credentials from "@/components/Credentials";
 import AboutModal from "@/components/AboutModal";
+import ContactPopup from "@/components/ContactPopup";
 import LiveProject from "@/components/LiveProject";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import HashScroll from "@/components/site/HashScroll";
 import CvRow from "@/components/home/CvRow";
 
-// Activities (with its graph and admin tools) and Journey run in the browser only (ssr: false);
+// Activities (with its graph and admin tools) and Education & skills run in the browser only (ssr: false);
 // they mount with the page rather than waiting for a scroll
 const Work = dynamic(() => import("@/components/Work/Work"), { ssr: false });
 const Journey = dynamic(() => import("@/components/Journey"), { ssr: false });
 
-// One page, top to bottom: who I am → proof (badges) → work → activities → journey → CV (a link to /cv) → about → contact.
-// Activities, Journey and the CV also keep their own pages.
+// One page, top to bottom: who I am and the timeline → proof (badges) → work → activities → education & skills
+// → CV (a link to /cv) → about → contact. Activities, Journey (with work) and the CV also keep their own pages.
 const Home = () => (
   <MotionConfig reducedMotion="user">
     <HashScroll />
@@ -30,6 +31,7 @@ const Home = () => (
     <Journey />
     <CvRow />
     <AboutModal />
+    <ContactPopup />
     <Contact />
     <Footer />
   </MotionConfig>

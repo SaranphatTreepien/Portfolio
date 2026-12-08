@@ -9,7 +9,7 @@ export const metadata = {
 export default function JourneyPage() {
     return (
         <main>
-            <Journey />
+            <Journey withWork />
         </main>
     );
 }

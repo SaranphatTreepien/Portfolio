@@ -7,13 +7,11 @@ import { AnimatePresence, motion } from "framer-motion";
 import { scroller } from "react-scroll";
 import { FiArrowRight, FiCheck, FiCopy, FiFileText, FiMail, FiMapPin, FiPhone, FiX } from "react-icons/fi";
 import { useLang } from "./LanguageProvider";
+import { EMAIL, PHONE } from "@/data/contact";
 
 // Anything on the page can open the About window: openAbout()
 const OPEN_EVENT = "open-about";
 export const openAbout = () => window.dispatchEvent(new Event(OPEN_EVENT));
-
-const EMAIL = "saranphat.tre289@gmail.com";
-const PHONE = "+66 61 446 1930";
 
 const BIO = {
     en: [

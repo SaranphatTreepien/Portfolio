@@ -3,8 +3,7 @@ import './globals.css'
 import { LanguageProvider } from '@/components/LanguageProvider'
 import { ACCENT_SCRIPT } from '@/components/site/accent'
 import { THEME_SCRIPT } from '@/components/site/theme'
-import { Analytics } from '@vercel/analytics/react'
-import { SpeedInsights } from '@vercel/speed-insights/next' // ✅ เพิ่มตรงนี้
+import SiteAnalytics from '@/components/site/SiteAnalytics'
 
 // UI and headings
 const geist = Geist({
@@ -87,8 +86,8 @@ export default function RootLayout({ children }) {
         suppressHydrationWarning={true}
       >
         <LanguageProvider>{children}</LanguageProvider>
-        <Analytics />
-        <SpeedInsights /> {/* ✅ เพิ่มตรงนี้ */}
+        {/* Vercel Analytics, Speed Insights and Microsoft Clarity; leaves out the admin's own browsers */}
+        <SiteAnalytics />
       </body>
     </html>
   )

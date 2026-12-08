@@ -8,6 +8,13 @@ export const work = [
         role: { th: "AI Engineer · สหกิจศึกษา", en: "AI Engineer Intern · Co-op" },
         period: { th: "2569 – เม.ย. 2570", en: "2026 – Apr 2027" },
         current: true,
+        // Home page timeline: short years, the linked words, where (phones show only these), the rest of the sentence
+        // (wider screens show it in the line, phones when the line is opened), and the project page
+        years: { th: "2569–ปัจจุบัน", en: "2026–now" },
+        lead: { th: "AI Engineer (สหกิจ)", en: "AI engineer (co-op)" },
+        org: "Lightster",
+        brief: { th: " ที่ Lightster สร้าง AI Governance Gateway ที่ปิดข้อมูลส่วนตัวก่อนส่งให้ LLM", en: " at Lightster: building an AI Governance Gateway that masks personal data before it reaches an LLM." },
+        link: "/projects/ai-governance",
         summary: {
             th: "สร้าง AI Governance Gateway คนเดียวตามโจทย์ของ CTO: ปกปิดข้อมูลส่วนบุคคลและ secret ก่อนส่ง prompt ไปยัง LLM ภายนอก แล้วถอดค่าจริงคืนให้ผู้ส่ง",
             en: "Built the AI Governance Gateway alone from the CTO's brief: it masks personal data and secrets before prompts reach external LLMs, then restores them for the sender.",
@@ -40,6 +47,14 @@ export const work = [
         company: "AAppoint",
         role: { th: "AI Agent / Backend Engineer · ฟรีแลนซ์", en: "AI Agent / Backend Engineer · Freelance" },
         period: { th: "พ.ค. – พ.ย. 2569", en: "May – Nov 2026" },
+        years: { th: "2569", en: "2026" },
+        lead: { th: "AI agent (ฟรีแลนซ์)", en: "AI agents (freelance)" },
+        org: "AAppoint",
+        brief: {
+            th: " ที่ AAppoint (พ.ค.–พ.ย.) สร้าง agent ด้วย LangChain และ Gemini สำหรับจองร้านอาหารและช่วยร้านจัดการการจอง บน LINE OA ตั้งแต่จองจนจ่ายเงิน",
+            en: " at AAppoint (May–Nov): built LangChain + Gemini agents that booked restaurant tables and helped shops manage them on LINE OA, from booking through payment.",
+        },
+        link: "/projects/travel-plan-booking",
         summary: {
             th: "พัฒนา AI agent สองฝั่งสำหรับการจองร้านอาหารและการจัดการร้าน ด้วย LangChain และ Gemini",
             en: "Dual-facing AI agents for restaurant booking and shop management, built with LangChain and Gemini.",
@@ -72,6 +87,10 @@ export const work = [
         company: { th: "ระบบตู้ขายน้ำแพ็ค", en: "Bottled-Water Vending Machines" },
         role: { th: "IoT · ฟรีแลนซ์", en: "IoT · Freelance" },
         period: { th: "2567 – 2568", en: "2024 – 2025" },
+        years: { th: "2567–2568", en: "2024–2025" },
+        lead: { th: "IoT ตู้ขายน้ำแพ็ค (ฟรีแลนซ์)", en: "IoT for bottled-water vending machines (freelance)" },
+        org: { th: "กว่า 70 ตู้", en: "70+ machines" },
+        brief: { th: " ดูแลระบบของตู้ที่ใช้งานจริงกว่า 70 ตู้", en: ": kept the systems of 70+ commercial machines running." },
         summary: {
             th: "ติดตั้งและดูแลระบบ IoT ของตู้ขายน้ำแพ็คกว่า 70 ตู้ เน้นความเสถียรของฮาร์ดแวร์และการเชื่อมต่อเครือข่ายในพื้นที่ที่พักอาศัย",
             en: "Installed and maintained the IoT systems of 70+ bottled-water vending machines, keeping hardware reliable and connected in residential areas.",
@@ -180,6 +199,10 @@ export const education = [
         degree: { th: "วศ.บ. วิศวกรรมคอมพิวเตอร์ · เกรดเฉลี่ย 3.71", en: "B.Eng. Computer Engineering · CGPA 3.71" },
         period: { th: "มี.ค. 2566 – พ.ค. 2570 (คาดว่าจบ)", en: "Mar 2023 – May 2027 (expected)" },
         current: true,
+        years: { th: "2566–ปัจจุบัน", en: "2023–now" },
+        lead: { th: "วิศวกรรมคอมพิวเตอร์", en: "Computer Engineering" },
+        org: { th: "ม.ศรีปทุม", en: "Sripatum University" },
+        brief: { th: " มหาวิทยาลัยศรีปทุม เก็บ badge ด้าน cloud และ network ไปพร้อมกับเรียน", en: " at Sripatum University, collecting cloud and network badges along the way." },
     },
     {
         school: { th: "วิทยาลัยเทคนิคไทย-ออสเตรีย", en: "Thai-Austrian Technical College" },
@@ -207,3 +230,7 @@ export const training = [
     { course: "CCNA Network Labs Professional", provider: "NetPrime Training" },
     { course: "Intermediate and Advanced Computer Programming", provider: "Mahidol MOOC" },
 ];
+
+// The home page timeline (components/Hero): the work above, newest first, then university.
+// Each row opens in place to show the full entry, so this file stays the only place the facts are written.
+export const timeline = [...work.map((entry) => ({ kind: "work", ...entry })), { kind: "education", ...education[0] }];
