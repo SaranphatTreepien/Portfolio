@@ -71,10 +71,11 @@ export const metadata = {
   alternates: {
     canonical: '/',
   },
-  // Google Search Console's "HTML tag" check: set NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION on Vercel to the code it gives
-  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION && {
-    verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION },
-  }),
+  // Google Search Console ownership check (the "HTML tag" method). Keep it even after verifying:
+  // Google re-checks, and removing it loses access. NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION overrides it.
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || 'Gw6DXXZffPTZbg3LLCSoNXutTJF0iBeUkPSpkwprBGU',
+  },
   openGraph: {
     title: siteTitle,
     description: siteDescription,
