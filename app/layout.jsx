@@ -40,20 +40,49 @@ const thai = IBM_Plex_Sans_Thai({
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://saranphattree-me.vercel.app'
 
+// Both spellings of the name are in the title, the description and the structured data below,
+// so a search for either one (Thai or English) can match this site.
+const siteTitle = 'Saranphat Treepian (ศรัณย์ภัทร ตรีเพียร) · AI Engineer Portfolio'
+const siteDescription =
+  'Portfolio of Saranphat Treepian (ศรัณย์ภัทร ตรีเพียร, Max), Computer Engineering student at Sripatum University ' +
+  'and AI Engineer: AI agents, backend and full-stack projects, experience and CV.'
+
+// Who the site is about, in the schema.org form Google reads (https://schema.org/Person)
+const personJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Saranphat Treepian',
+  alternateName: ['ศรัณย์ภัทร ตรีเพียร', 'Max'],
+  url: siteUrl,
+  image: `${siteUrl}/assets/hero/dev4.png`,
+  jobTitle: 'AI Engineer',
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'Sripatum University' },
+  address: { '@type': 'PostalAddress', addressLocality: 'Bangkok', addressCountry: 'TH' },
+  sameAs: [
+    'https://github.com/SaranphatTreepien',
+    'https://www.linkedin.com/in/saranphat-treepien-4284402b2',
+  ],
+}
+
 export const metadata = {
-  title: 'Saranphat',
-  description: 'This is my personal portfolio website showcasing projects and skills.',
+  title: siteTitle,
+  description: siteDescription,
   metadataBase: new URL(siteUrl),
   alternates: {
     canonical: '/',
   },
+  // Google Search Console's "HTML tag" check: set NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION on Vercel to the code it gives
+  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION && {
+    verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION },
+  }),
   openGraph: {
-    title: 'Saranphat',
-    description: 'This is my personal portfolio website showcasing projects and skills.',
+    title: siteTitle,
+    description: siteDescription,
     url: siteUrl,
-    siteName: 'Saranphat',
+    siteName: 'Saranphat Treepian',
     type: 'website',
     locale: 'en_US',
+    alternateLocale: ['th_TH'],
     images: [
       {
         url: '/assets/hero/dev4.png',
@@ -65,8 +94,8 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Saranphat',
-    description: 'This is my personal portfolio website showcasing projects and skills.',
+    title: siteTitle,
+    description: siteDescription,
     images: ['/assets/hero/dev4.png'],
   },
 }
@@ -80,6 +109,7 @@ export default function RootLayout({ children }) {
     <html lang="en" className="dark" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: HEAD_SCRIPT }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
       </head>
       <body
         className={`antialiased ${geist.variable} ${geistMono.variable} ${serif.variable} ${bebasNeue.variable} ${thai.variable}`}

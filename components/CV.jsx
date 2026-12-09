@@ -27,7 +27,8 @@ import Zoom from "react-medium-image-zoom";
 import "react-medium-image-zoom/dist/styles.css";
 import { useLang } from "@/components/LanguageProvider";
 import { IconGmail } from "@/components/icons";
-import { drawPage, loadPdfPage } from "@/lib/pdfPreview";
+import { loadPdfPage, redrawPage } from "@/lib/pdfPreview";
+import PdfLightbox from "@/components/PdfLightbox";
 
 
 // Text for the public part of the page. The admin-only application email form below stays Thai:
@@ -45,6 +46,11 @@ const T = {
   share: { th: "แชร์ CV (PDF)", en: "Share CV PDF" },
   hint: { th: "PDF · คลิกเพื่อขยาย", en: "PDF · Click to expand" },
   zoom: { th: "คลิกเพื่อขยาย", en: "Click to expand" },
+  zoomIn: { th: "ขยาย", en: "Zoom in" },
+  zoomOut: { th: "ย่อ", en: "Zoom out" },
+  zoomFit: { th: "พอดีจอ", en: "Fit to screen" },
+  openPdf: { th: "เปิด PDF ในแท็บใหม่", en: "Open the PDF in a new tab" },
+  close: { th: "ปิด", en: "Close" },
   loading: { th: "⏳ กำลังโหลด CV...", en: "⏳ Loading CV..." },
   preparing: { th: "⏳ กำลังเตรียมไฟล์...", en: "⏳ Preparing the file..." },
   downloaded: { th: (f) => `ดาวน์โหลด ${f} แล้ว`, en: (f) => `Downloaded ${f}` },
@@ -161,45 +167,48 @@ export default function CV({ embedded = false }) {
   const canvasRef = useRef(null);
   const [pdfThumbReady, setPdfThumbReady] = useState(false);
 
-  // Preview: draw the PDF at the size it is shown × the screen's pixel density, and again when that size changes,
-  // so it stays sharp on high-density screens. Drawn off-screen first, so a redraw never flashes blank.
+  // Preview: the canvas gets exactly as many pixels as the screen shows for it (its CSS width × pixel density),
+  // so each PDF pixel lands on one screen pixel and nothing is stretched or shrunk. Redrawn whenever that
+  // pixel width changes at all (window resize, browser zoom, moving to another screen).
   useEffect(() => {
     const canvas = canvasRef.current;
-    const box = canvas?.parentElement;
-    if (!canvas || !box) return;
+    if (!canvas) return;
     let cancelled = false;
     let task = null;
-    let drawnWidth = 0;
+    let drawn = 0;
     let timer = 0;
 
-    const render = async () => {
-      const cssWidth = canvas.clientWidth || box.clientWidth;
-      // Small changes are not worth a redraw
-      if (!cssWidth || Math.abs(cssWidth - drawnWidth) < drawnWidth * 0.08) return;
+    const render = async (pixelWidth) => {
+      if (!pixelWidth || pixelWidth === drawn) return;
       try {
         const page = await loadPdfPage(CV_PATH);
         if (cancelled) return;
         task?.cancel();
-        const off = document.createElement("canvas");
-        task = drawPage(page, off, cssWidth);
+        task = redrawPage(page, canvas, pixelWidth);
         await task.promise;
         if (cancelled) return;
-        canvas.width = off.width;
-        canvas.height = off.height;
-        canvas.getContext("2d").drawImage(off, 0, 0);
-        drawnWidth = cssWidth;
+        drawn = pixelWidth;
         setPdfThumbReady(true);
       } catch (err) {
         if (err?.name !== "RenderingCancelledException") console.error("PDF render error:", err);
       }
     };
 
-    render();
-    const observer = new ResizeObserver(() => {
+    const observer = new ResizeObserver(([entry]) => {
+      // The browser's exact device-pixel width when it gives one that agrees with CSS width × density
+      // (some emulated and older setups report CSS pixels there), otherwise that product
+      const estimate = Math.round(entry.contentRect.width * (window.devicePixelRatio || 1));
+      const exact = entry.devicePixelContentBoxSize?.[0]?.inlineSize;
+      const pixelWidth = exact && Math.abs(exact - estimate) <= 2 ? exact : estimate;
       clearTimeout(timer);
-      timer = setTimeout(render, 200);
+      // The first drawing right away, redraws once resizing settles
+      timer = setTimeout(() => render(pixelWidth), drawn ? 200 : 0);
     });
-    observer.observe(box);
+    try {
+      observer.observe(canvas, { box: "device-pixel-content-box" });
+    } catch {
+      observer.observe(canvas); // Safari: no device-pixel box
+    }
     return () => {
       cancelled = true;
       clearTimeout(timer);
@@ -207,33 +216,6 @@ export default function CV({ embedded = false }) {
       task?.cancel();
     };
   }, []);
-
-  // Enlarged view: drawn fresh to fit the screen, with twice the pixels so zooming in stays readable
-  const lightboxCanvasRef = useRef(null);
-  const [lightboxReady, setLightboxReady] = useState(false);
-  useEffect(() => {
-    if (!lightbox) return setLightboxReady(false);
-    let cancelled = false;
-    let task = null;
-    (async () => {
-      try {
-        const page = await loadPdfPage(CV_PATH);
-        const canvas = lightboxCanvasRef.current;
-        if (cancelled || !canvas) return;
-        const { width, height } = page.getViewport({ scale: 1 });
-        const cssWidth = Math.min(window.innerWidth * 0.95, ((window.innerHeight * 0.9) * width) / height);
-        task = drawPage(page, canvas, cssWidth, 2);
-        await task.promise;
-        if (!cancelled) setLightboxReady(true);
-      } catch (err) {
-        if (err?.name !== "RenderingCancelledException") console.error("PDF render error:", err);
-      }
-    })();
-    return () => {
-      cancelled = true;
-      task?.cancel();
-    };
-  }, [lightbox]);
   useEffect(() => {
     if (typeof window !== "undefined") {
       setWindowSize({ width: window.innerWidth, height: window.innerHeight });
@@ -1243,22 +1225,13 @@ ${form.phone}`;
             </motion.div>
           )}
         </AnimatePresence>
-        <AnimatePresence>
-          {lightbox && (
-            <motion.div
-              className="fixed inset-0 bg-black/90 z-[100] flex items-center justify-center p-4"
-              onClick={() => setLightbox(false)}
-            >
-              {/* Drawn fresh at screen resolution (see the lightbox effect), not the small preview stretched */}
-              <canvas
-                ref={lightboxCanvasRef}
-                className="h-auto max-h-[90vh] w-auto max-w-[95vw] rounded bg-white shadow-2xl"
-                style={{ opacity: lightboxReady ? 1 : 0, transition: "opacity 0.2s" }}
-              />
-              {!lightboxReady && <span className="absolute text-sm text-white/70">Loading…</span>}
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {lightbox && (
+          <PdfLightbox
+            src={CV_PATH}
+            onClose={() => setLightbox(false)}
+            labels={{ zoomIn: L("zoomIn"), zoomOut: L("zoomOut"), fit: L("zoomFit"), open: L("openPdf"), close: L("close") }}
+          />
+        )}
         <AnimatePresence>
           {showExportNameModal && (
             <div className="fixed inset-0 bg-black/50 z-[90] flex items-center justify-center p-4">
@@ -1431,14 +1404,15 @@ ${form.phone}`;
               </div>
 
               {/* Canvas แทนรูป — render จาก PDF อัตโนมัติ */}
+              {/* Always laid out (only hidden) so its real width can be measured before the first drawing */}
               <canvas
                 ref={canvasRef}
-                className="h-auto w-full rounded-xl"
-                style={{ display: pdfThumbReady ? "block" : "none" }}
+                className="block h-auto w-full rounded-xl"
+                style={{ opacity: pdfThumbReady ? 1 : 0, aspectRatio: pdfThumbReady ? undefined : "210 / 297" }}
               />
 
               {!pdfThumbReady && (
-                <div className="flex h-64 w-full items-center justify-center text-gray-400 animate-pulse">
+                <div className="absolute inset-0 flex items-center justify-center text-gray-400 animate-pulse">
                   {L("loading")}
                 </div>
               )}
