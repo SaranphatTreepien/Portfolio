@@ -233,6 +233,10 @@ const Hero = () => {
                                 {/* Nickname, quieter than the name */}
                                 <span className="whitespace-nowrap text-gray-400"> : MAX</span>
                             </motion.h1>
+                            {/* The name in the other language too, so a search in either Thai or English finds this page */}
+                            <p lang={lang === "th" ? "en" : "th"} className="mt-1 text-[13px] text-gray-400 sm:text-[15px]">
+                                {lang === "th" ? "Saranphat Treepian" : "ศรัณย์ภัทร ตรีเพียร"}
+                            </p>
                             <motion.p variants={rise} initial={false} animate="animate" custom={1} className="mt-1.5 text-[16px] text-gray-600 sm:mt-3 sm:text-[20px]">
                                 {tx({ th: "วิศวกรคอมพิวเตอร์ · กรุงเทพฯ", en: "Computer engineer · Bangkok" })}
                             </motion.p>
